@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #090d0b;
+    color: #f1f5f3;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: #090d0b;
+    color: #f1f5f3;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090d0b;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2b24;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2b3d33;
+}
+
+.leaflet-container {
+  background: #0c120e;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.leaflet-tile-pane {
+  filter: brightness(0.76) contrast(1.12) saturate(1.1);
+}
+
+.leaflet-popup-content-wrapper {
+  background: #121915;
+  color: #f1f5f3;
+  border: 1px solid #2b3d33;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.leaflet-popup-tip {
+  background: #121915;
+}
+
+.leaflet-control-zoom {
+  border: 1px solid #2b3d33 !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background-color: #121915 !important;
+  color: #f1f5f3 !important;
+  border-color: #1e2b24 !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #18221d !important;
+  color: #52d160 !important;
+}
+
+.leaflet-control-attribution {
+  background: rgba(9, 13, 11, 0.85) !important;
+  color: #617068 !important;
+  font-size: 9px;
+}
+
+.leaflet-control-attribution a {
+  color: #8f9e95 !important;
+}
