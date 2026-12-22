@@ -1,14 +1,16 @@
+import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
+
 export default function TermsAndConditions() {
   return (
     <div className="max-w-3xl border border-line bg-surface p-6 space-y-5 text-xs leading-relaxed text-inkMuted">
-      <div className="border-b border-line pb-3">
+      <div className="snap-section border-b border-line pb-3">
         <h2 className="text-base font-semibold text-ink">Terms and Conditions</h2>
         <p className="mt-1 text-[11px] font-mono text-inkDim">
           Effective template date: [INSERT EFFECTIVE DATE]
         </p>
       </div>
 
-      <section className="space-y-1.5">
+      <SmoothScrollSection className="space-y-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">1. Acceptable Use</h3>
         <p>
           This platform supports ecological monitoring, acoustic review, and camera-trap data triage.
@@ -16,9 +18,9 @@ export default function TermsAndConditions() {
           collect and share. Misuse, unauthorized access attempts, or deliberate submission of
           malicious files are prohibited.
         </p>
-      </section>
+      </SmoothScrollSection>
 
-      <section className="space-y-1.5">
+      <SmoothScrollSection className="space-y-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">2. Observation Data Handling</h3>
         <p>
           Uploaded wildlife audio, images, and optional coordinates are stored by the connected
@@ -26,9 +28,9 @@ export default function TermsAndConditions() {
           Sensitive location data for threatened species should be restricted by the deploying
           organization before public exposure.
         </p>
-      </section>
+      </SmoothScrollSection>
 
-      <section className="space-y-1.5">
+      <SmoothScrollSection className="space-y-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">3. Limitations of Automated Predictions</h3>
         <p>
           Species labels, confidence scores, bounding boxes, and similarity clusters are automated
@@ -36,9 +38,9 @@ export default function TermsAndConditions() {
           non-production predictions. No automated output constitutes confirmed species discovery
           or official conservation status without independent expert verification.
         </p>
-      </section>
+      </SmoothScrollSection>
 
-      <section className="space-y-1.5">
+      <SmoothScrollSection className="space-y-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">4. Service Limitations</h3>
         <p>
           This software is provided as-is for research and hackathon evaluation without warranties
@@ -46,14 +48,14 @@ export default function TermsAndConditions() {
           production are responsible for authentication, access controls, backups, and legal
           compliance.
         </p>
-      </section>
+      </SmoothScrollSection>
 
-      <section className="space-y-1.5">
+      <SmoothScrollSection snap className="space-y-1.5">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-ink">5. Contact</h3>
         <p>
           Operator contact: [INSERT ORGANIZATION NAME] | [INSERT CONTACT EMAIL]
         </p>
-      </section>
+      </SmoothScrollSection>
     </div>
   );
 }

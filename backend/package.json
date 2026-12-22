@@ -1,0 +1,13 @@
+{
+  "name": "canopy-biodiversity-backend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "npm script wrapper for the Canopy AI Python FastAPI backend",
+  "scripts": {
+    "dev": "python -m uvicorn main:app --host 127.0.0.1 --port 8001 --reload",
+    "start": "python -m uvicorn main:app --host 127.0.0.1 --port 8001",
+    "seed": "python seed.py",
+    "test": "python -m pytest -v",
+    "install:deps": "python -m pip install -r requirements.txt"
+  }
+}

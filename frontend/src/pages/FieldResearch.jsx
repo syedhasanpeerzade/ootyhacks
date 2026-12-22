@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { Link, useLocation } from "react-router-dom";
 import { apiClient, extractApiError } from "../services/api";
 import { fetchHabitats, fetchObservationLocations } from "../services/dashboardService";
 import { ObservationMap } from "../components/dashboard/ObservationMap";
-import { ErrorState, LoadingState, NoticeBanner } from "../components/common/StateViews";
+import {
+  Disclosure,
+  EmptyState,
+  ErrorState,
+  InfoTip,
+  LoadingState,
+  NoticeBanner,
+  PageHelp
+} from "../components/common/StateViews";
+import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
 
 export default function FieldResearch() {
-  const shouldReduceMotion = useReducedMotion();
+  const location = useLocation();
   const [habitats, setHabitats] = useState([]);
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -41,19 +50,39 @@ export default function FieldResearch() {
     loadData();
   }, [loadData]);
 
+  useEffect(() => {
+    if (loading || !location.hash) return;
+    const el = document.getElementById(location.hash.slice(1));
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [loading, location.hash]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitting(true);
-    setSubmitMsg(null);
     setSubmitErr(null);
+    setSubmitMsg(null);
+
+    const lat = Number(latitude);
+    const lon = Number(longitude);
+    if (Number.isNaN(lat) || lat < -90 || lat > 90) {
+      setSubmitErr("Latitude must be between -90 and 90.");
+      return;
+    }
+    if (Number.isNaN(lon) || lon < -180 || lon > 180) {
+      setSubmitErr("Longitude must be between -180 and 180.");
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const { data } = await apiClient.post("/ecology/context", {
         habitat_name: habitatName.trim() || undefined,
         habitat_category: category,
-        latitude: Number(latitude),
-        longitude: Number(longitude)
+        latitude: lat,
+        longitude: lon
       });
-      setSubmitMsg(`Saved habitat site "${data.habitat.name}". ${data.data_completeness_note}`);
+      setSubmitMsg(
+        `Saved survey zone "${data.habitat.name}". Nearby uploads will now link to this habitat automatically.`
+      );
       setHabitatName("");
       setLatitude("");
       setLongitude("");
@@ -69,29 +98,32 @@ export default function FieldResearch() {
   if (error) return <ErrorState message={error} onRetry={loadData} />;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-5"
-    >
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-ink">Field Research</h1>
-        <p className="mt-1 text-xs text-inkMuted">
-          Register field monitoring zones via <code className="font-mono text-accent">POST /ecology/context</code> and inspect active observation coordinates.
-        </p>
+    <div className="space-y-5">
+      <div className="snap-section space-y-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Field Research</h1>
+          <p className="mt-1 text-xs text-inkMuted">
+            Add monitoring sites so nearby audio recordings and camera-trap photos are automatically tagged with the right habitat.
+          </p>
+        </div>
+        <PageHelp featureKey="fieldResearch" />
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <motion.form
-          initial={{ opacity: 0, y: 14, scale: 0.988 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ type: "spring", stiffness: 230, damping: 26, mass: 0.7 }}
+      <div className="snap-section grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <SmoothScrollSection
+          as="form"
+          snap={false}
+          id="register-zone"
           onSubmit={handleSubmit}
-          className="xl:col-span-5 rounded-xl border border-line bg-surface p-5 shadow-card space-y-4"
+          className="scroll-mt-20 xl:col-span-5 rounded-xl border border-line bg-surface p-5 shadow-card space-y-4 self-start"
         >
-          <h2 className="text-sm font-semibold text-ink">Log Ecological Survey Zone</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-ink">Register a Survey Zone</h2>
+            <InfoTip
+              label="About survey zone registration"
+              text="Only stores the fields you provide; missing habitat metrics are left blank rather than guessed."
+            />
+          </div>
           <div>
             <label htmlFor="hab-name" className="block text-[11px] text-inkMuted mb-1">
               Site Name
@@ -108,7 +140,7 @@ export default function FieldResearch() {
           </div>
           <div>
             <label htmlFor="hab-cat" className="block text-[11px] text-inkMuted mb-1">
-              Habitat Category
+              Habitat Type
             </label>
             <select
               id="hab-cat"
@@ -137,7 +169,7 @@ export default function FieldResearch() {
                 value={latitude}
                 onChange={(e) => setLatitude(e.target.value)}
                 placeholder="11.0500"
-                className="w-full rounded-lg border border-lineStrong bg-canvas px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-lg border border-lineStrong bg-canvas px-3 py-2 text-xs text-ink placeholder:text-inkDim focus:border-accent focus:outline-none"
               />
             </div>
             <div>
@@ -154,63 +186,63 @@ export default function FieldResearch() {
                 value={longitude}
                 onChange={(e) => setLongitude(e.target.value)}
                 placeholder="76.6200"
-                className="w-full rounded-lg border border-lineStrong bg-canvas px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-lg border border-lineStrong bg-canvas px-3 py-2 text-xs text-ink placeholder:text-inkDim focus:border-accent focus:outline-none"
               />
             </div>
           </div>
           {submitErr && <NoticeBanner tone="error" title="Save Failed">{submitErr}</NoticeBanner>}
-          {submitMsg && <NoticeBanner tone="info" title="Saved">{submitMsg}</NoticeBanner>}
+          {submitMsg && (
+            <NoticeBanner tone="info" title="Zone Saved" onDismiss={() => setSubmitMsg(null)}>
+              {submitMsg}{" "}
+              <Link to="/validation-lab" className="text-accent font-medium hover:underline">
+                Upload samples now
+              </Link>
+              .
+            </NoticeBanner>
+          )}
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-canvas hover:bg-accentHover disabled:opacity-50 transition-transform active:scale-[0.985]"
+            className="w-full rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-canvas hover:bg-accentHover disabled:opacity-50 transition-transform active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {submitting ? "Saving Site..." : "Save Survey Zone"}
           </button>
-        </motion.form>
+        </SmoothScrollSection>
 
-        <div className="xl:col-span-7 space-y-4">
-          <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.988 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ type: "spring", stiffness: 230, damping: 26, mass: 0.7, delay: 0.05 }}
-            className="rounded-xl border border-line bg-surface p-4 shadow-card"
-          >
+        <div id="field-locations" className="snap-section scroll-mt-20 xl:col-span-7 space-y-4">
+          <div className="rounded-xl border border-line bg-surface p-4 shadow-card">
             <h2 className="text-sm font-semibold text-ink mb-3">Active Field Locations</h2>
             <ObservationMap locations={locations} heightClass="h-[290px]" />
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 14, scale: 0.988 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.12 }}
-            transition={{ type: "spring", stiffness: 230, damping: 26, mass: 0.7, delay: 0.1 }}
-            className="rounded-xl border border-line bg-surface p-4 shadow-card"
+          <Disclosure
+            label={`Registered survey zones (${habitats.length})`}
+            summary="Coordinates and habitat categories"
+            defaultOpen={habitats.length <= 4}
           >
-            <h2 className="text-sm font-semibold text-ink mb-2.5">Registered Zones ({habitats.length})</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {habitats.map((h, idx) => (
-                <motion.div
-                  key={h.id}
-                  initial={{ opacity: 0, y: 10, scale: 0.985 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ type: "spring", stiffness: 240, damping: 25, mass: 0.65, delay: Math.min(idx * 0.04, 0.2) }}
-                  whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.008 }}
-                  className="rounded-lg border border-line bg-surfaceAlt p-3 text-xs transition-colors hover:border-lineStrong"
-                >
-                  <div className="font-semibold text-ink">{h.name}</div>
-                  <div className="mt-0.5 text-[11px] uppercase text-accent">{h.category}</div>
-                  <div className="mt-1 font-mono text-[10.5px] text-inkDim">
-                    {h.latitude?.toFixed(4)}, {h.longitude?.toFixed(4)}
+            {habitats.length === 0 ? (
+              <EmptyState title="No registered zones" description="Use the form on the left to add your first monitoring zone." />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {habitats.map((h) => (
+                  <div
+                    key={h.id}
+                    className="rounded-lg border border-line bg-surface p-3 text-xs transition-colors hover:border-lineStrong"
+                  >
+                    <div className="font-semibold text-ink">{h.name}</div>
+                    <div className="mt-0.5 text-[11px] uppercase text-accent">{h.category}</div>
+                    <div className="mt-1 font-mono text-[10.5px] text-inkDim">
+                      {h.latitude !== null && h.longitude !== null
+                        ? `${h.latitude.toFixed(4)}, ${h.longitude.toFixed(4)}`
+                        : "Coordinates not set"}
+                    </div>
                   </div>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+                ))}
+              </div>
+            )}
+          </Disclosure>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

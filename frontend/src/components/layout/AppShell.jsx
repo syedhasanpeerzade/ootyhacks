@@ -1,115 +1,70 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation } from "react-router-dom";
-import { useReducedMotion } from "framer-motion";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { X } from "lucide-react";
 import { fetchDashboardSummary, fetchHealth } from "../../services/dashboardService";
+import { FEATURE_GUIDE } from "../../utils/featureGuide";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
-function hasScrollableAncestor(node) {
-  let el = node;
-  while (el && el !== document.body && el !== document.documentElement) {
-    if (el.classList?.contains("leaflet-container")) return true;
-    const style = window.getComputedStyle(el);
-    const overflowY = style.overflowY;
-    if ((overflowY === "auto" || overflowY === "scroll") && el.scrollHeight > el.clientHeight + 2) {
-      return true;
-    }
-    el = el.parentElement;
+const GUIDE_STEPS = [
+  {
+    step: "01",
+    title: "Upload & Analyze",
+    to: "/validation-lab",
+    desc: "Upload wildlife audio or camera-trap images in Validation Lab. Prototype adapters classify species and filter noise."
+  },
+  {
+    step: "02",
+    title: "Browse or Triage",
+    to: "/discovery-queue",
+    desc: "Use Research to search all records, or open Discovery Queue to focus strictly on unfamiliar wildlife candidates."
+  },
+  {
+    step: "03",
+    title: "Group Patterns",
+    to: "/cluster-explorer",
+    desc: "Run DBSCAN similarity clustering in Cluster Explorer to spot repeating unfamiliar detections."
+  },
+  {
+    step: "04",
+    title: "Inspect & Pair Proof",
+    to: "/evidence-inspector",
+    desc: "Review audio, spectrograms, priority factors, and pair matching audio + photo events in Evidence Inspector."
   }
-  return false;
-}
+];
+
+const FEATURE_DIRECTORY_KEYS = [
+  "research",
+  "discoveryQueue",
+  "evidenceInspector",
+  "clusterExplorer",
+  "corridorTrends",
+  "validationLab",
+  "fieldResearch"
+];
 
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
   const [openAlertCount, setOpenAlertCount] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(false);
   const location = useLocation();
   const isHome = location.pathname === "/";
-  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+  }, [location.pathname, location.hash]);
 
   useEffect(() => {
-    if (shouldReduceMotion) return undefined;
-
-    let currentY = window.scrollY;
-    let targetY = window.scrollY;
-    let rafId = null;
-    let lastTime = 0;
-    let syncingFromRaf = false;
-
-    const getMaxScroll = () =>
-      Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-
-    const step = (now) => {
-      const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 1 / 60;
-      lastTime = now;
-      const maxScroll = getMaxScroll();
-      targetY = Math.max(0, Math.min(targetY, maxScroll));
-
-      const diff = targetY - currentY;
-      if (Math.abs(diff) < 0.35) {
-        currentY = targetY;
-        syncingFromRaf = true;
-        window.scrollTo({ top: currentY, behavior: "instant" });
-        syncingFromRaf = false;
-        rafId = null;
-        lastTime = 0;
-        return;
-      }
-
-      // Frame-rate-independent damping for 60Hz/120Hz fluidity
-      const factor = 1 - Math.exp(-dt * 11.5);
-      currentY += diff * factor;
-
-      syncingFromRaf = true;
-      window.scrollTo({ top: currentY, behavior: "instant" });
-      syncingFromRaf = false;
-
-      rafId = window.requestAnimationFrame(step);
+    if (!guideOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === "Escape") setGuideOpen(false);
     };
-
-    const onWheel = (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      if (hasScrollableAncestor(e.target)) return;
-
-      const maxScroll = getMaxScroll();
-      if (maxScroll <= 0) return;
-
-      e.preventDefault();
-      let delta = e.deltaY;
-      if (e.deltaMode === 1) delta *= 32;
-      else if (e.deltaMode === 2) delta *= window.innerHeight;
-
-      if (rafId === null) {
-        currentY = window.scrollY;
-        targetY = currentY;
-      }
-      targetY = Math.max(0, Math.min(maxScroll, targetY + delta));
-
-      if (rafId === null) {
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(step);
-      }
-    };
-
-    const onNativeScroll = () => {
-      if (syncingFromRaf) return;
-      currentY = window.scrollY;
-      targetY = window.scrollY;
-    };
-
-    window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("scroll", onNativeScroll, { passive: true });
-    return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("scroll", onNativeScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
-  }, [shouldReduceMotion]);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [guideOpen]);
 
   useEffect(() => {
     let active = true;
@@ -148,8 +103,96 @@ export function AppShell() {
           <TopBar
             apiStatus={apiStatus}
             onOpenMobileMenu={() => setMobileOpen(true)}
+            onOpenGuide={() => setGuideOpen((prev) => !prev)}
             overlay={isHome}
           />
+
+          {guideOpen && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="canopy-guide-title"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+              onClick={() => setGuideOpen(false)}
+            >
+              <div
+                className="w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-xl border border-lineStrong bg-surface p-5 shadow-card space-y-4"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
+                  <div>
+                    <h2 id="canopy-guide-title" className="text-base font-semibold text-ink">
+                      Canopy ai Platform Guide
+                    </h2>
+                    <p className="mt-1 text-xs text-inkMuted">
+                      Understand how wildlife uploads flow into observations, discovery triage, similarity clusters, and evidence verification.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close guide"
+                    onClick={() => setGuideOpen(false)}
+                    className="rounded-lg border border-lineStrong p-1.5 text-inkMuted hover:text-ink"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div>
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkDim">
+                    End-to-End Research Workflow
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {GUIDE_STEPS.map((item) => (
+                      <Link
+                        key={item.step}
+                        to={item.to}
+                        onClick={() => setGuideOpen(false)}
+                        className="rounded-lg border border-line bg-surfaceAlt p-3 transition-colors hover:border-accent/50"
+                      >
+                        <div className="font-mono text-[10.5px] text-accent">STEP {item.step}</div>
+                        <div className="mt-0.5 text-xs font-semibold text-ink">{item.title}</div>
+                        <p className="mt-1 text-[11px] leading-relaxed text-inkMuted">{item.desc}</p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-inkDim">
+                    Which Page Should I Use?
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {FEATURE_DIRECTORY_KEYS.map((key) => {
+                      const item = FEATURE_GUIDE[key];
+                      return (
+                        <Link
+                          key={key}
+                          to={item.to}
+                          onClick={() => setGuideOpen(false)}
+                          className="rounded-lg border border-line bg-surfaceAlt px-3 py-2.5 transition-colors hover:border-accent/50"
+                        >
+                          <div className="flex items-center justify-between text-xs font-semibold text-ink">
+                            <span>{item.title}</span>
+                            <span className="text-[10.5px] font-normal text-accent">{item.shortRole}</span>
+                          </div>
+                          <p className="mt-1 text-[11px] text-inkMuted leading-relaxed">{item.whenToUse}</p>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-warn/40 bg-warn/10 px-3.5 py-2.5 text-[11px] text-[#E5C57B]">
+                  <strong>Important distinction:</strong> Prototype adapter outputs are marked{" "}
+                  <span className="font-mono">SIMULATED AI</span>, seeded examples are marked{" "}
+                  <span className="font-mono">DEMO DATA</span>, and low-confidence biological detections are flagged as{" "}
+                  <span className="font-mono">Unknown Candidate</span> for expert review—never as confirmed new species.
+                </div>
+              </div>
+            </div>
+          )}
+
           <main className={isHome ? "flex-1" : "flex-1 px-4 py-6 lg:px-7 max-w-[1440px] w-full mx-auto"}>
             <Outlet />
           </main>
@@ -158,8 +201,8 @@ export function AppShell() {
         <footer className="border-t border-line px-4 py-3.5 lg:px-7 text-[11px] text-inkDim flex flex-wrap items-center justify-between gap-2">
           <span>Canopy ai Biodiversity Research Platform</span>
           <div className="flex items-center gap-4">
-            <a href="/terms" className="hover:text-inkMuted">Terms</a>
-            <a href="/privacy" className="hover:text-inkMuted">Privacy</a>
+            <Link to="/terms" className="hover:text-inkMuted">Terms</Link>
+            <Link to="/privacy" className="hover:text-inkMuted">Privacy</Link>
             <span>Automated outputs require expert verification</span>
           </div>
         </footer>
