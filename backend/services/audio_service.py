@@ -2,6 +2,7 @@
 
 import hashlib
 import math
+import shutil
 import wave
 from pathlib import Path
 from typing import Any, Protocol
@@ -286,6 +287,37 @@ def analyze_audio_file(
     adapter: AudioModelAdapter | None = None,
 ) -> dict[str, Any]:
     """Run full audio analysis pipeline via the configured model adapter."""
+    # The shared Beyond the Canopy pipeline is the primary AIML integration. Keep
+    # the demo adapter available only when explicitly selected by a caller.
+    if adapter is None:
+        from services.aiml_integration import analyze_audio
+
+        integrated = analyze_audio(file_path, file_path.stem)
+        features = integrated.pop("features")
+        integrated_spectrogram = integrated.pop("spectrogram_path", None)
+        embedding = integrated.pop("embedding")
+        prediction = {key: integrated.pop(key) for key in (
+            "predicted_label", "signal_class", "confidence", "is_unknown_candidate",
+            "requires_expert_review", "alternatives",
+        )}
+        spectrogram_created = False
+        if integrated_spectrogram:
+            source = Path(integrated_spectrogram)
+            if source.is_file():
+                spectrogram_output_path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(source, spectrogram_output_path)
+                spectrogram_created = True
+        return {
+            "features": features,
+            "embedding": embedding,
+            "spectrogram_created": spectrogram_created,
+            "prediction": prediction,
+            "model_name": integrated["model_name"],
+            "model_version": integrated["model_version"],
+            "is_simulated": integrated["is_simulated"],
+            "aiml_result": integrated["aiml_result"],
+        }
+
     active_adapter = adapter or DemoAudioClassifierAdapter()
     features, embedding, y, sr = extract_audio_features(file_path)
     spectrogram_created = generate_spectrogram(

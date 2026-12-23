@@ -140,8 +140,28 @@ def analyze_image_file(
     file_path: Path,
     original_filename: str,
     adapter: ImageDetectorAdapter | None = None,
+    *,
+    latitude: float | None = None,
+    longitude: float | None = None,
+    habitat: str | None = None,
 ) -> dict[str, Any]:
     """Validate an image, extract metadata/embedding, and run detection via the configured adapter."""
+    if adapter is None:
+        from services.aiml_integration import analyze_image
+
+        with Image.open(file_path) as img:
+            img.load()
+            width, height, mode = img.size[0], img.size[1], img.mode
+        integrated = analyze_image(
+            file_path, file_path.stem, latitude=latitude, longitude=longitude, habitat=habitat
+        )
+        return {"width": width, "height": height, "mode": mode,
+                "embedding": integrated["embedding"], "detections": integrated["detections"],
+                "model_name": integrated["model_name"], "model_version": integrated["model_version"],
+                "is_simulated": integrated["is_simulated"],
+                "model_available": integrated["model_available"],
+                "aiml_result": integrated["aiml_result"]}
+
     active_adapter = adapter or DemoImageDetectorAdapter()
     with Image.open(file_path) as img:
         img.load()

@@ -35,11 +35,13 @@ def test_audio_upload_species_and_noise(client):
     )
     assert r_bird.status_code == 201
     b_bird = r_bird.json()
-    assert b_bird["is_simulated_prediction"] is True
+    assert b_bird["is_simulated_prediction"] is False
+    assert b_bird["model_name"] == "BirdNET"
     assert "predicted_species" in b_bird
     assert 0.0 <= b_bird["confidence"] <= 1.0
 
-    # Environmental noise classification
+    # A filename hint must not force a noise label; the real pipeline reports
+    # whichever open-set result its audio and DSP evidence support.
     wav_noise = make_wav_bytes(freq_hz=200.0, duration_sec=0.4, amplitude=0.05)
     r_noise = client.post(
         "/audio/analyze",
@@ -47,9 +49,8 @@ def test_audio_upload_species_and_noise(client):
     )
     assert r_noise.status_code == 201
     b_noise = r_noise.json()
-    assert b_noise["signal_class"] == "environmental_noise"
-    assert b_noise["is_unknown_candidate"] is False
-    assert b_noise["priority"]["priority_score"] == 0.0
+    assert b_noise["is_simulated_prediction"] is False
+    assert b_noise["signal_class"] in {"biological", "environmental_noise", "uncertain"}
 
     # Invalid file extension rejected
     r_bad = client.post(
@@ -118,9 +119,13 @@ def test_image_upload_and_detection(client):
     body = resp.json()
     assert body["image_width"] == 128
     assert body["image_height"] == 96
-    assert len(body["detections"]) >= 1
-    assert body["detections"][0]["bounding_box"] is not None
-    assert body["is_simulated_prediction"] is True
+    assert body["is_simulated_prediction"] is False
+    if body["model_name"] == "BioCLIP (unavailable)":
+        assert body["detections"] == []
+        assert body["status"] == "uncertain"
+    else:
+        # BioCLIP classifies but does not provide object boxes.
+        assert all(item["bounding_box"] is None for item in body["detections"])
 
 
 def test_ecology_context_and_fusion(client):
@@ -166,8 +171,14 @@ def test_ecology_context_and_fusion(client):
     assert fuse_resp.status_code == 201
     f_body = fuse_resp.json()
     assert f_body["metadata_match"]["metadata_matched"] is True
-    assert f_body["audio_prediction"]["predicted_label"] == "Unidentified Biological Call"
-    assert f_body["image_prediction"]["predicted_label"] == "Unidentified Mammal"
+    assert f_body["audio_prediction"]["predicted_label"] == r_aud.json()["predicted_species"]
+    image_detections = r_img.json()["detections"]
+    expected_image_label = (
+        max(image_detections, key=lambda item: item["confidence"])["predicted_label"]
+        if image_detections
+        else "No Detection"
+    )
+    assert f_body["image_prediction"]["predicted_label"] == expected_image_label
 
     # Reject fusion of unrelated observations
     r_far = client.post(

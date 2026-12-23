@@ -8,6 +8,10 @@ backend/data/
 backend/uploads/
 backend/generated/
 
+# Local AIML model weights and generated results
+/models/
+/outputs/
+
 # Python & Node artifacts
 __pycache__/
 *.pyc
