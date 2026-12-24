@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import { fetchAlerts } from "../services/dashboardService";
+import { fetchAlerts, peekAlertsCache } from "../services/dashboardService";
 import { extractApiError } from "../services/api";
 import { formatDateTime, humanizeLabel } from "../utils/formatters";
 import { RefreshIcon } from "../components/common/Icons";
@@ -11,11 +11,13 @@ import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
 
 export default function InvestigationAlerts() {
   const [searchParams] = useSearchParams();
-  const [alerts, setAlerts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const initialAck = searchParams.get("acknowledged") === "true";
+  const [initialCache] = useState(() => peekAlertsCache(initialAck, 100));
+  const [alerts, setAlerts] = useState(() => (Array.isArray(initialCache) ? initialCache : []));
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
   const [severityFilter, setSeverityFilter] = useState("all");
-  const [includeAck, setIncludeAck] = useState(searchParams.get("acknowledged") === "true");
+  const [includeAck, setIncludeAck] = useState(initialAck);
 
   useEffect(() => {
     const param = searchParams.get("acknowledged");
@@ -23,11 +25,13 @@ export default function InvestigationAlerts() {
     else if (param === "false") setIncludeAck(false);
   }, [searchParams]);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekAlertsCache(includeAck, 100) || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const data = await fetchAlerts(includeAck, 100);
+      const data = await fetchAlerts(includeAck, 100, forceRefresh ? { forceRefresh: true } : undefined);
       setAlerts(Array.isArray(data) ? data : []);
     } catch (err) {
       setError(extractApiError(err));
@@ -37,8 +41,14 @@ export default function InvestigationAlerts() {
   }, [includeAck]);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!peekAlertsCache(includeAck, 100)) {
+      loadData();
+    } else {
+      const cached = peekAlertsCache(includeAck, 100);
+      setAlerts(Array.isArray(cached) ? cached : []);
+      setLoading(false);
+    }
+  }, [includeAck, loadData]);
 
   const filtered = useMemo(() => {
     if (severityFilter === "all") return alerts;

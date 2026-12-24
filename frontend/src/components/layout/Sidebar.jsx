@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowRight,
   AudioLines,
   BarChart3,
   Bell,
@@ -13,7 +12,6 @@ import {
   Compass,
   FileSearch,
   FileText,
-  FlaskConical,
   GitBranch,
   Home,
   Layers,
@@ -25,18 +23,18 @@ import {
   PawPrint,
   PlusCircle,
   ScanSearch,
-  SearchCode,
   Settings,
   Shield,
   SlidersHorizontal,
   Star,
   Trees,
   TrendingUp,
+  Upload,
   User
 } from "lucide-react";
 import { FEATURE_GUIDE } from "../../utils/featureGuide";
 
-const PRIMARY_ITEMS = [
+const MAIN_ITEMS = [
   {
     key: "home",
     label: "Home",
@@ -50,9 +48,9 @@ const PRIMARY_ITEMS = [
   },
   {
     key: "research",
-    label: "Research",
+    label: "Species & Records",
     to: "/research",
-    icon: SearchCode,
+    icon: PawPrint,
     children: [
       {
         label: "All Observations",
@@ -79,6 +77,26 @@ const PRIMARY_ITEMS = [
     ]
   },
   {
+    key: "validationLab",
+    label: "Upload & Analyze",
+    to: "/validation-lab",
+    icon: Upload,
+    children: [
+      {
+        label: "Audio Intelligence",
+        to: "/validation-lab?mode=audio",
+        icon: Mic,
+        match: (loc) => loc.pathname === "/validation-lab" && new URLSearchParams(loc.search).get("mode") !== "visual"
+      },
+      {
+        label: "Visual Intelligence",
+        to: "/validation-lab?mode=visual",
+        icon: Camera,
+        match: (loc) => loc.pathname === "/validation-lab" && new URLSearchParams(loc.search).get("mode") === "visual"
+      }
+    ]
+  },
+  {
     key: "discoveryQueue",
     label: "Discovery Queue",
     to: "/discovery-queue",
@@ -97,7 +115,10 @@ const PRIMARY_ITEMS = [
         match: (loc) => loc.pathname === "/discovery-queue" && new URLSearchParams(loc.search).get("sort") === "priority"
       }
     ]
-  },
+  }
+];
+
+const EXPLORE_ITEMS = [
   {
     key: "evidenceInspector",
     label: "Evidence Inspector",
@@ -120,7 +141,7 @@ const PRIMARY_ITEMS = [
   },
   {
     key: "clusterExplorer",
-    label: "Cluster Explorer",
+    label: "Sound & Photo Clusters",
     to: "/cluster-explorer",
     icon: Network,
     children: [
@@ -159,26 +180,6 @@ const PRIMARY_ITEMS = [
     ]
   },
   {
-    key: "validationLab",
-    label: "Validation Lab",
-    to: "/validation-lab",
-    icon: FlaskConical,
-    children: [
-      {
-        label: "Audio Intelligence",
-        to: "/validation-lab?mode=audio",
-        icon: Mic,
-        match: (loc) => loc.pathname === "/validation-lab" && new URLSearchParams(loc.search).get("mode") !== "visual"
-      },
-      {
-        label: "Visual Intelligence",
-        to: "/validation-lab?mode=visual",
-        icon: Camera,
-        match: (loc) => loc.pathname === "/validation-lab" && new URLSearchParams(loc.search).get("mode") === "visual"
-      }
-    ]
-  },
-  {
     key: "fieldResearch",
     label: "Field Research",
     to: "/field-research",
@@ -200,17 +201,7 @@ const PRIMARY_ITEMS = [
   }
 ];
 
-const SECONDARY_ITEMS = [
-  {
-    key: "settings",
-    label: "Settings",
-    to: "/settings",
-    icon: Settings,
-    children: [
-      { label: "API & Security", to: "/settings", icon: SlidersHorizontal, match: (loc) => loc.pathname === "/settings" },
-      { label: "Terms of Use", to: "/terms", icon: FileText, match: (loc) => loc.pathname === "/terms" }
-    ]
-  },
+const ACCOUNT_ITEMS = [
   {
     key: "alerts",
     label: "Notifications",
@@ -229,6 +220,16 @@ const SECONDARY_ITEMS = [
         icon: CheckCircle2,
         match: (loc) => loc.pathname === "/alerts" && new URLSearchParams(loc.search).get("acknowledged") === "true"
       }
+    ]
+  },
+  {
+    key: "settings",
+    label: "Settings",
+    to: "/settings",
+    icon: Settings,
+    children: [
+      { label: "API & Security", to: "/settings", icon: SlidersHorizontal, match: (loc) => loc.pathname === "/settings" },
+      { label: "Terms of Use", to: "/terms", icon: FileText, match: (loc) => loc.pathname === "/terms" }
     ]
   },
   {
@@ -258,10 +259,32 @@ function getActiveSectionKey(pathname) {
   return null;
 }
 
-export function Sidebar({ openAlertCount = 0, mobileOpen, onCloseMobile }) {
+export const Sidebar = memo(function Sidebar({
+  openAlertCount = 0,
+  unknownCandidateCount = 0,
+  mobileOpen,
+  onCloseMobile
+}) {
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
-  const activeRouteKey = getActiveSectionKey(location.pathname);
+  const [stackActivePath, setStackActivePath] = useState(null);
+
+  useEffect(() => {
+    setStackActivePath(null);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const onStackActive = (e) => {
+      if (e.detail?.path) {
+        setStackActivePath(e.detail.path);
+      }
+    };
+    window.addEventListener("canopy:active-stack-index", onStackActive);
+    return () => window.removeEventListener("canopy:active-stack-index", onStackActive);
+  }, []);
+
+  const effectivePath = stackActivePath || location.pathname;
+  const activeRouteKey = getActiveSectionKey(effectivePath);
 
   const [hoveredKey, setHoveredKey] = useState(null);
   const [pinnedKey, setPinnedKey] = useState(null);
@@ -355,12 +378,12 @@ export function Sidebar({ openAlertCount = 0, mobileOpen, onCloseMobile }) {
             title={tooltip}
             onClick={() => {
               if (location.pathname === item.to) {
-                window.scrollTo({ top: 0, behavior: shouldReduceMotion ? "auto" : "smooth" });
+                window.dispatchEvent(new CustomEvent("canopy:scroll-to-panel", { detail: { path: item.to } }));
               }
               setPinnedKey(item.key);
               onCloseMobile();
             }}
-            className="flex flex-1 items-center gap-2.5 px-3 py-2.5 text-[13px] font-medium min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex flex-1 items-center gap-2 px-2.5 py-2 text-[12.5px] font-medium min-w-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Icon
               className={`h-4 w-4 shrink-0 transition-colors ${
@@ -377,10 +400,18 @@ export function Sidebar({ openAlertCount = 0, mobileOpen, onCloseMobile }) {
           </NavLink>
 
           <div className="flex items-center gap-1 pr-2 shrink-0">
+            {item.key === "discoveryQueue" && unknownCandidateCount > 0 && (
+              <span
+                aria-label={`${unknownCandidateCount} pending candidates`}
+                className="inline-flex h-4 min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-canvas"
+              >
+                {unknownCandidateCount}
+              </span>
+            )}
             {item.key === "alerts" && openAlertCount > 0 && (
               <span
                 aria-label={`${openAlertCount} open alerts`}
-                className="inline-flex h-4 min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-canvas"
+                className="inline-flex h-4 min-w-[18px] items-center justify-center rounded-full bg-accent px-1.5 text-[10px] font-semibold text-canvas"
               >
                 {openAlertCount}
               </span>
@@ -472,8 +503,9 @@ export function Sidebar({ openAlertCount = 0, mobileOpen, onCloseMobile }) {
 
       <aside
         aria-label="Sidebar"
+        style={{ contain: "layout style" }}
         onMouseLeave={handleNavLeave}
-        className={`fixed inset-y-0 left-0 z-40 flex w-[232px] flex-col border-r border-line bg-sidebar transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-[244px] flex-col border-r border-line bg-sidebar transition-transform duration-200 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
@@ -483,51 +515,63 @@ export function Sidebar({ openAlertCount = 0, mobileOpen, onCloseMobile }) {
           onClick={onCloseMobile}
           className="flex h-16 items-center gap-2.5 px-5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accentMuted text-accent">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accentMuted text-accent">
             <Leaf className="h-5 w-5" />
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-ink">
-            Canopy <span className="text-accent">ai</span>
+          <span className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-ink">
+            Canopy <span className="text-accent">AI</span>
           </span>
         </Link>
 
-        {/* Expandable Primary + Secondary Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-1.5 space-y-1" aria-label="Primary navigation">
-          {PRIMARY_ITEMS.map(renderNavSection)}
+        {/* Scrollable Primary Navigation */}
+        <nav className="flex-1 overflow-y-auto px-2.5 py-1 space-y-3" aria-label="Primary navigation">
+          <div>
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-inkDim">
+              MAIN
+            </div>
+            <div className="space-y-0.5">{MAIN_ITEMS.map(renderNavSection)}</div>
+          </div>
 
-          <div className="my-2 border-t border-line pt-2 space-y-1">
-            {SECONDARY_ITEMS.map(renderNavSection)}
+          <div>
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-inkDim">
+              EXPLORE DATA
+            </div>
+            <div className="space-y-0.5">{EXPLORE_ITEMS.map(renderNavSection)}</div>
           </div>
         </nav>
 
-        {/* Explore the Unknown atmospheric card */}
-        <div className="p-3 pt-1">
-          <Link
-            to="/discovery-queue"
-            onClick={onCloseMobile}
-            title="Jump to unidentified biological candidates awaiting expert verification"
-            className="group relative block h-20 overflow-hidden rounded-xl border border-line bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          >
-            <img
-              src="/images/forest-card.jpg"
-              alt="Misty forest canopy"
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover opacity-70 transition-transform duration-300 group-hover:scale-105"
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-            <div className="absolute inset-x-3 bottom-2 flex items-end justify-between">
-              <div className="text-[12px] font-semibold leading-tight text-ink">
-                Explore the Unknown
-              </div>
-              <ArrowRight className="h-4 w-4 text-ink transition-transform group-hover:translate-x-0.5" />
+        {/* Pinned Account Navigation & Initiative Footer */}
+        <div className="relative mt-auto shrink-0 overflow-hidden border-t border-line/80">
+          <img
+            src="/images/forest-card.jpg"
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            decoding="async"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full object-cover opacity-20"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sidebar via-sidebar/90 to-black/80"
+          />
+
+          <div className="relative z-10 px-2.5 pt-2.5 pb-2">
+            <div className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-inkDim">
+              ACCOUNT
             </div>
-          </Link>
+            <div className="space-y-0.5">{ACCOUNT_ITEMS.map(renderNavSection)}</div>
+          </div>
+
+          <div className="relative z-10 px-5 pt-1 pb-3.5 text-[11px] font-medium leading-snug text-inkMuted">
+            Western Ghats
+            <br />
+            Biodiversity Initiative
+          </div>
         </div>
       </aside>
     </>
   );
-}
+});

@@ -16,8 +16,8 @@ export default {
         accentMuted: "#162A1B",
         tealAccent: "#2A9D8F",
         ink: "#F1F5F3",
-        inkMuted: "#8F9E95",
-        inkDim: "#617068",
+        inkMuted: "#9BAEA3",
+        inkDim: "#7D9186",
         warn: "#E5A93C",
         danger: "#E06C65"
       },

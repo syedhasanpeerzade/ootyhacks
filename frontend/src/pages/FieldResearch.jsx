@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { apiClient, extractApiError } from "../services/api";
-import { fetchHabitats, fetchObservationLocations } from "../services/dashboardService";
+import { apiClient, extractApiError, invalidateApiCache } from "../services/api";
+import {
+  fetchHabitats,
+  fetchObservationLocations,
+  peekFieldResearchCache
+} from "../services/dashboardService";
 import { ObservationMap } from "../components/dashboard/ObservationMap";
 import {
   Disclosure,
@@ -16,9 +20,14 @@ import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
 
 export default function FieldResearch() {
   const location = useLocation();
-  const [habitats, setHabitats] = useState([]);
-  const [locations, setLocations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialCache] = useState(() => peekFieldResearchCache());
+  const [habitats, setHabitats] = useState(() =>
+    Array.isArray(initialCache?.habitats) ? initialCache.habitats : []
+  );
+  const [locations, setLocations] = useState(() =>
+    Array.isArray(initialCache?.locations) ? initialCache.locations : []
+  );
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
 
   const [habitatName, setHabitatName] = useState("");
@@ -29,13 +38,16 @@ export default function FieldResearch() {
   const [submitMsg, setSubmitMsg] = useState(null);
   const [submitErr, setSubmitErr] = useState(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekFieldResearchCache() || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
+      const opts = forceRefresh ? { forceRefresh: true } : undefined;
       const [habRes, locRes] = await Promise.all([
-        fetchHabitats(),
-        fetchObservationLocations(200)
+        fetchHabitats(opts),
+        fetchObservationLocations(200, opts)
       ]);
       setHabitats(Array.isArray(habRes) ? habRes : []);
       setLocations(Array.isArray(locRes) ? locRes : []);
@@ -47,8 +59,10 @@ export default function FieldResearch() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   useEffect(() => {
     if (loading || !location.hash) return;
@@ -83,6 +97,7 @@ export default function FieldResearch() {
       setSubmitMsg(
         `Saved survey zone "${data.habitat.name}". Nearby uploads will now link to this habitat automatically.`
       );
+      invalidateApiCache();
       setHabitatName("");
       setLatitude("");
       setLongitude("");

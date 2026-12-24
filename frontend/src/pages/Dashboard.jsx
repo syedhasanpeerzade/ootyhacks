@@ -4,14 +4,16 @@ import { animate, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
+  Binoculars,
   Camera,
-  Globe2,
   Leaf,
   MapPin,
   Network,
   PawPrint,
+  Play,
   Search,
   TrendingUp,
+  Upload,
   X,
   Zap
 } from "lucide-react";
@@ -31,22 +33,33 @@ import {
   fetchHabitats,
   fetchObservationLocations,
   fetchRecentObservations,
-  fetchSpecies
+  fetchSpecies,
+  peekDashboardCache
 } from "../services/dashboardService";
 import { fetchUnknownCandidates } from "../services/discoveryService";
 import { extractApiError } from "../services/api";
 import { formatDateTime } from "../utils/formatters";
 import { ObservationMap } from "../components/dashboard/ObservationMap";
+import { TaxonCard } from "../components/dashboard/TaxonMedia";
 import { ErrorState, InfoTip, LoadingState } from "../components/common/StateViews";
 import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
 
+const HOVER_VIDEO_BY_TAXON = {
+  "/images/taxon-mammals.jpg": "/video/taxon-mammals.mp4",
+  "/images/taxon-birds.jpg": "/video/taxon-birds.mp4",
+  "/images/taxon-reptiles.jpg": "/video/taxon-reptiles.mp4",
+  "/images/taxon-amphibians.jpg": "/video/taxon-amphibians.mp4",
+  "/images/taxon-insects.jpg": "/video/taxon-insects.mp4",
+  "/images/taxon-plants.jpg": "/video/taxon-plants.mp4"
+};
+
 const TAXON_CARDS = [
-  { key: "mammal", label: "Mammals", img: "/images/taxon-mammals.jpg" },
-  { key: "bird", label: "Birds", img: "/images/taxon-birds.jpg" },
-  { key: "reptile", label: "Reptiles", img: "/images/taxon-reptiles.jpg" },
-  { key: "amphibian", label: "Amphibians", img: "/images/taxon-amphibians.jpg" },
-  { key: "insect", label: "Insects", img: "/images/taxon-insects.jpg" },
-  { key: "plant", label: "Plants", img: "/images/taxon-plants.jpg" }
+  { key: "mammal", label: "Mammals", img: "/images/taxon-mammals.jpg", hoverVideoSrc: "/video/taxon-mammals.mp4" },
+  { key: "bird", label: "Birds", img: "/images/taxon-birds.jpg", hoverVideoSrc: "/video/taxon-birds.mp4" },
+  { key: "reptile", label: "Reptiles", img: "/images/taxon-reptiles.jpg", hoverVideoSrc: "/video/taxon-reptiles.mp4" },
+  { key: "amphibian", label: "Amphibians", img: "/images/taxon-amphibians.jpg", hoverVideoSrc: "/video/taxon-amphibians.mp4" },
+  { key: "insect", label: "Insects", img: "/images/taxon-insects.jpg", hoverVideoSrc: "/video/taxon-insects.mp4" },
+  { key: "plant", label: "Plants", img: "/images/taxon-plants.jpg", hoverVideoSrc: "/video/taxon-plants.mp4" }
 ];
 
 const QUICK_ACTIONS = [
@@ -95,25 +108,35 @@ function getRelativeTime(iso) {
 }
 
 // Updates DOM text directly so animations never trigger React re-renders.
+let hasPlayedCounterIntro = false;
+
 const AnimatedCounter = memo(function AnimatedCounter({ value, suffix = "" }) {
   const ref = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const target = Number(value) || 0;
+  const fromRef = useRef(hasPlayedCounterIntro ? target : 0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    if (shouldReduceMotion || target === 0) {
+    const from = fromRef.current;
+    if (shouldReduceMotion || target === 0 || from === target) {
       el.textContent = `${target}${suffix}`;
+      hasPlayedCounterIntro = true;
+      fromRef.current = target;
       return undefined;
     }
-    const controls = animate(0, target, {
+    const controls = animate(from, target, {
       duration: 0.55,
       ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => {
         if (ref.current) {
           ref.current.textContent = `${Math.round(latest)}${suffix}`;
         }
+      },
+      onComplete: () => {
+        hasPlayedCounterIntro = true;
+        fromRef.current = target;
       }
     });
     return () => controls.stop();
@@ -213,12 +236,13 @@ const InsightsCard = memo(function InsightsCard({ coveragePct, gaugeData, trendD
 });
 
 export default function Dashboard() {
-  const [summary, setSummary] = useState(null);
-  const [recent, setRecent] = useState([]);
-  const [locations, setLocations] = useState([]);
-  const [habitats, setHabitats] = useState([]);
-  const [species, setSpecies] = useState([]);
-  const [unknowns, setUnknowns] = useState([]);
+  const [initialCache] = useState(() => peekDashboardCache());
+  const [summary, setSummary] = useState(() => initialCache?.summary ?? null);
+  const [recent, setRecent] = useState(() => (Array.isArray(initialCache?.recent) ? initialCache.recent : []));
+  const [locations, setLocations] = useState(() => (Array.isArray(initialCache?.locations) ? initialCache.locations : []));
+  const [habitats, setHabitats] = useState(() => (Array.isArray(initialCache?.habitats) ? initialCache.habitats : []));
+  const [species, setSpecies] = useState(() => (Array.isArray(initialCache?.species) ? initialCache.species : []));
+  const [unknowns, setUnknowns] = useState(() => (Array.isArray(initialCache?.unknowns) ? initialCache.unknowns : []));
   const [mapRange, setMapRange] = useState("all");
   const [showOnboarding, setShowOnboarding] = useState(() => {
     try {
@@ -227,22 +251,25 @@ export default function Dashboard() {
       return true;
     }
   });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
   const location = useLocation();
   const shouldReduceMotion = useReducedMotion();
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekDashboardCache() || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
+      const opts = forceRefresh ? { forceRefresh: true } : undefined;
       const [sumRes, recRes, locRes, habRes, spRes, unkRes] = await Promise.all([
-        fetchDashboardSummary(),
-        fetchRecentObservations(50),
-        fetchObservationLocations(200),
-        fetchHabitats(),
-        fetchSpecies(),
-        fetchUnknownCandidates()
+        fetchDashboardSummary(opts),
+        fetchRecentObservations(50, opts),
+        fetchObservationLocations(200, opts),
+        fetchHabitats(opts),
+        fetchSpecies(opts),
+        fetchUnknownCandidates(opts)
       ]);
       setSummary(sumRes);
       setRecent(Array.isArray(recRes) ? recRes : []);
@@ -258,8 +285,10 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   useEffect(() => {
     if (loading) return;
@@ -332,39 +361,15 @@ export default function Dashboard() {
     [coveragePct]
   );
 
-  const statItems = useMemo(
-    () => [
-      {
-        icon: Leaf,
-        value: summary?.total_observations ?? 0,
-        suffix: "",
-        label: "Observations",
-        tip: "Total wildlife audio recordings, camera-trap images, and fused events stored in the database."
-      },
-      {
-        icon: PawPrint,
-        value: species.length,
-        suffix: "",
-        label: "Species Tracked",
-        tip: "Known wildlife species currently registered in the platform taxonomy catalog."
-      },
-      {
-        icon: MapPin,
-        value: habitats.length,
-        suffix: "",
-        label: "Research Zones",
-        tip: "Monitored ecological sites and habitat corridors (forest, wetland, grassland, buffer)."
-      },
-      {
-        icon: Globe2,
-        value: coveragePct,
-        suffix: "%",
-        label: "Habitat Coverage",
-        tip: "Percentage of recent observations matched to a registered ecological habitat zone."
-      }
-    ],
-    [summary?.total_observations, species.length, habitats.length, coveragePct]
+  const totalObservations = summary?.total_observations ?? recent.length;
+  const demoObservationCount = summary?.demo_observation_count ?? 0;
+  const speciesTrackedCount = species.length > 0 ? species.length : (summary?.known_species_count ?? 0);
+  const totalZones = habitats.length;
+  const activeZones = useMemo(
+    () => habitats.filter((h) => h?.status !== "inactive" && h?.is_active !== false).length,
+    [habitats]
   );
+  const unknownPendingCount = summary?.unknown_candidate_count ?? unknowns.length;
 
   const latestDiscovery = unknowns[0] || null;
 
@@ -380,129 +385,279 @@ export default function Dashboard() {
   return (
     <div className="pb-8">
       {/* Hero section */}
-      <section className="snap-section relative h-[320px] sm:h-[360px] w-full overflow-hidden bg-canvas">
+      <section className="snap-section relative h-[205px] sm:h-[220px] xl:h-[230px] w-full overflow-hidden bg-canvas">
         <img
           src="/images/hero-leopard.jpg"
           alt="Indian leopard overlooking misty tropical forest"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-right"
+          className="absolute inset-0 h-full w-full object-cover object-[78%_30%]"
           onError={(e) => {
             e.currentTarget.style.display = "none";
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#090D0B] via-[#090D0B]/75 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D0B] via-transparent to-black/25" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#090D0B]/95 via-[#090D0B]/65 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090D0B] via-transparent to-black/20" />
 
-        <div className="relative z-10 flex h-full max-w-[1440px] flex-col justify-center px-5 lg:px-8 pt-12">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium text-accent">
-            <span className="h-[1.5px] w-4 bg-accent" />
-            <span>Canopy ai</span>
+        <div className="relative z-10 flex h-full max-w-[1440px] flex-col justify-center px-5 lg:px-7 pb-3">
+          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-accent">
+            <span>Canopy AI</span>
+            <span className="h-[1.5px] w-8 bg-accent/80" />
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-ink">
-            Beyond the Canopy
+          <h1 className="text-2xl sm:text-4xl xl:text-[42px] font-bold tracking-tight leading-[1.08] text-ink">
+            Beyond the <span className="text-accent">Canopy</span>
           </h1>
-          <p className="mt-2.5 max-w-md text-sm sm:text-[15px] text-inkMuted leading-relaxed">
-            AI-powered biodiversity research &amp; conservation action.
+          <p className="mt-1.5 max-w-md text-xs sm:text-[13.5px] text-inkMuted leading-snug">
+            Discover the biodiversity hidden in the Western Ghats.
           </p>
-          <div className="mt-5">
+          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+            <Link
+              to="/validation-lab"
+              className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-canvas transition-colors hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Upload Media</span>
+            </Link>
             <Link
               to="/research"
-              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-semibold text-canvas transition-colors hover:bg-accent"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-black/45 px-4 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent/60 hover:bg-black/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
-              <span>Explore Research</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>Species &amp; Records</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1440px] px-4 lg:px-7 -mt-6 relative z-20 space-y-4">
+      <div className="mx-auto max-w-[1440px] px-4 lg:px-7 -mt-5 relative z-20 space-y-3">
         {loading ? (
           <LoadingState label="Loading live biodiversity metrics..." />
         ) : error ? (
           <ErrorState message={error} onRetry={loadData} />
         ) : (
           <>
-            {/* Horizontal stats bar */}
+            {/* Horizontal 4-col KPI bar */}
             <section
               aria-label="Key biodiversity statistics"
-              className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line rounded-xl border border-line bg-surface shadow-card"
+              className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line rounded-xl border border-line bg-surface/95 shadow-card backdrop-blur-sm"
             >
-              {statItems.map(({ icon: StatIcon, value, suffix, label, tip }) => (
-                <div key={label} className="flex items-center gap-3.5 px-5 py-4">
-                  <StatIcon className="h-5 w-5 text-accent shrink-0" />
-                  <div>
-                    <div className="text-xl font-bold text-ink tabular-nums">
-                      <AnimatedCounter value={value} suffix={suffix} />
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] text-inkMuted">
-                      <span>{label}</span>
-                      <InfoTip text={tip} label={`About ${label}`} />
-                    </div>
+              <div className="flex items-center gap-3 px-4 py-3">
+                <Binoculars className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-ink tabular-nums leading-none">
+                      <AnimatedCounter value={totalObservations} />
+                    </span>
+                    {demoObservationCount > 0 && (
+                      <span className="rounded-full border border-warn/40 bg-warn/15 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-warn">
+                        Demo
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-inkMuted">
+                    <span>Observations</span>
+                    <InfoTip
+                      label="About Observations"
+                      text="Total wildlife audio recordings, camera-trap images, and fused events stored in the database."
+                    />
                   </div>
                 </div>
-              ))}
+              </div>
+
+              <div className="flex items-center gap-3 px-4 py-3">
+                <PawPrint className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-lg font-bold text-ink tabular-nums leading-none">
+                    <AnimatedCounter value={speciesTrackedCount} />
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-inkMuted">
+                    <span>Species Tracked</span>
+                    <InfoTip
+                      label="About Species Tracked"
+                      text="Known wildlife species currently registered in the platform taxonomy catalog."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3 px-4 py-3">
+                <MapPin className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-lg font-bold text-ink tabular-nums leading-none">
+                    {activeZones} / {totalZones}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-inkMuted">
+                    <span>Active Zones</span>
+                    <InfoTip
+                      label="About Active Zones"
+                      text="Active monitored Western Ghats research sites out of total registered habitat corridors."
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Link
+                to="/discovery-queue"
+                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surfaceHover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+              >
+                <Search className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg font-bold text-ink tabular-nums leading-none">
+                      <AnimatedCounter value={unknownPendingCount} />
+                    </span>
+                    {unknownPendingCount === 0 && (
+                      <span className="text-[10.5px] text-inkMuted">No pending reviews</span>
+                    )}
+                  </div>
+                  <div className="mt-1 flex items-center gap-1 text-[11px] text-inkMuted group-hover:text-ink">
+                    <span>Unknowns Pending</span>
+                    <ArrowRight className="h-3 w-3 text-accent transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </div>
+                </div>
+              </Link>
             </section>
 
             {showOnboarding && (
               <SmoothScrollSection
                 snap={false}
                 aria-label="First-time onboarding"
-                className="rounded-xl border border-accent/35 bg-surface p-4 shadow-card"
+                className="rounded-xl border border-accent/35 bg-[linear-gradient(90deg,rgba(22,42,27,0.72)_0%,rgba(18,25,21,0.96)_40%,rgba(15,21,18,0.98)_100%)] px-4 py-3 shadow-card"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-accent">
-                      New to Canopy ai? Choose where to start
+                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
+                  <div className="flex items-start justify-between gap-3 lg:w-[215px] shrink-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accentMuted text-accent">
+                        <Leaf className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <div>
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
+                          NEW TO CANOPY AI?
+                        </div>
+                        <div className="text-[11.5px] text-inkMuted">
+                          Choose where to start:
+                        </div>
+                      </div>
                     </div>
-                    <p className="mt-1 text-xs text-inkMuted">
-                      Canopy ai identifies wildlife from audio &amp; camera-trap photos, separates background noise, and groups unfamiliar detections for expert verification.
-                    </p>
+
+                    <button
+                      type="button"
+                      onClick={dismissOnboarding}
+                      aria-label="Dismiss welcome guide"
+                      className="inline-flex lg:hidden items-center gap-1 rounded-md border border-lineStrong bg-surfaceAlt px-2 py-1 text-[11px] text-inkMuted hover:text-ink shrink-0"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                      <span>Dismiss</span>
+                    </button>
                   </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 flex-1">
+                    <Link
+                      to="/validation-lab"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-accent">
+                          01 / GET STARTED
+                        </div>
+                        <div className="truncate text-xs font-semibold text-ink">
+                          Analyze Field Media
+                        </div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-inkMuted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                    </Link>
+
+                    <Link
+                      to="/discovery-queue"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-inkMuted">
+                          02 / REVIEW
+                        </div>
+                        <div className="truncate text-xs font-semibold text-ink">
+                          Review Unknowns
+                        </div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-inkMuted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                    </Link>
+
+                    <Link
+                      to="/research"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-inkMuted">
+                          03 / EXPLORE
+                        </div>
+                        <div className="truncate text-xs font-semibold text-ink">
+                          Open Species &amp; Records
+                        </div>
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-inkMuted transition-transform group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+                    </Link>
+                  </div>
+
                   <button
                     type="button"
                     onClick={dismissOnboarding}
                     aria-label="Dismiss welcome guide"
-                    className="inline-flex items-center gap-1 rounded-lg border border-lineStrong bg-surfaceAlt px-2.5 py-1 text-[11px] text-inkMuted hover:text-ink"
+                    className="hidden lg:inline-flex items-center gap-1 self-start rounded-md border border-lineStrong bg-surfaceAlt px-2.5 py-1 text-[11px] text-inkMuted hover:text-ink shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <X className="h-3 w-3" />
+                    <X className="h-3 w-3" aria-hidden="true" />
                     <span>Dismiss</span>
                   </button>
-                </div>
-
-                <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                  <Link
-                    to="/validation-lab"
-                    className="rounded-lg border border-line bg-surfaceAlt px-3.5 py-2.5 transition-colors hover:border-accent/50"
-                  >
-                    <div className="text-xs font-semibold text-ink">1. Analyze Field Media</div>
-                    <div className="mt-0.5 text-[11px] text-inkMuted">
-                      Upload wildlife audio or photos in Validation Lab
-                    </div>
-                  </Link>
-                  <Link
-                    to="/discovery-queue"
-                    className="rounded-lg border border-line bg-surfaceAlt px-3.5 py-2.5 transition-colors hover:border-accent/50"
-                  >
-                    <div className="text-xs font-semibold text-ink">2. Review Unknowns</div>
-                    <div className="mt-0.5 text-[11px] text-inkMuted">
-                      Triage low-confidence wildlife in Discovery Queue
-                    </div>
-                  </Link>
-                  <Link
-                    to="/research"
-                    className="rounded-lg border border-line bg-surfaceAlt px-3.5 py-2.5 transition-colors hover:border-accent/50"
-                  >
-                    <div className="text-xs font-semibold text-ink">3. Explore All Records</div>
-                    <div className="mt-0.5 text-[11px] text-inkMuted">
-                      Search observations &amp; species catalog in Research
-                    </div>
-                  </Link>
                 </div>
               </SmoothScrollSection>
             )}
 
-            {/* Main 2-column grid */}
+            {/* Species Distribution */}
+            <SmoothScrollSection
+              snap
+              className="rounded-xl border border-line bg-surface p-3.5 shadow-card transition-colors duration-150 hover:border-lineStrong"
+            >
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
+                  <span>Species Distribution</span>
+                  <InfoTip
+                    label="About Species Distribution"
+                    text="Observation counts grouped by taxonomic category. Click any card to filter matching records in Species & Records."
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-inkMuted">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-lineStrong bg-surfaceAlt text-ink">
+                      <Play className="h-2 w-2 fill-current translate-x-[0.5px]" aria-hidden="true" />
+                    </span>
+                    <span>Hover cards to preview</span>
+                  </span>
+                  {demoObservationCount > 0 && (
+                    <>
+                      <span aria-hidden="true" className="h-3 w-px bg-lineStrong" />
+                      <span className="inline-flex items-center gap-1 text-inkMuted">
+                        <span>Includes {demoObservationCount} demo record(s)</span>
+                        <InfoTip
+                          label="About Demo Records"
+                          text="Includes baseline sample Western Ghats observations preloaded for platform exploration."
+                        />
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                {TAXON_CARDS.map((taxon) => (
+                  <TaxonCard
+                    key={taxon.key}
+                    taxon={taxon}
+                    count={taxonCounts[taxon.key]}
+                    hoverVideoSrc={taxon.hoverVideoSrc ?? HOVER_VIDEO_BY_TAXON[taxon.img]}
+                  />
+                ))}
+              </div>
+            </SmoothScrollSection>
+
+            {/* Secondary 2-column grid (Live Map + Insights / Discoveries / Quick Actions) */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
               {/* Left 8 columns */}
               <div className="xl:col-span-8 space-y-4">
@@ -532,56 +687,6 @@ export default function Dashboard() {
                   </div>
                   <ObservationMap locations={filteredLocations} heightClass="h-[310px]" />
                 </section>
-
-                <SmoothScrollSection
-                  snap
-                  className="rounded-xl border border-line bg-surface p-4 shadow-card transition-colors duration-150 hover:border-lineStrong"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <Leaf className="h-4 w-4 text-accent" />
-                      <span>Species Distribution</span>
-                      <InfoTip
-                        label="About Species Distribution"
-                        text="Observation counts grouped by taxonomic category. Click any group to filter matching records in Research."
-                      />
-                    </div>
-                    {summary?.demo_observation_count > 0 && (
-                      <span className="text-[10.5px] text-inkDim">
-                        Includes {summary.demo_observation_count} demo record(s)
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-                    {TAXON_CARDS.map((taxon) => (
-                      <Link
-                        key={taxon.key}
-                        to={`/research?q=${encodeURIComponent(taxon.label)}`}
-                        className="group block overflow-hidden rounded-lg border border-line bg-surfaceAlt transition-colors hover:border-accent/50"
-                      >
-                        <div className="aspect-[4/3] w-full overflow-hidden bg-canvas">
-                          <img
-                            src={taxon.img}
-                            alt={taxon.label}
-                            loading="lazy"
-                            decoding="async"
-                            className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
-                            onError={(e) => {
-                              e.currentTarget.style.display = "none";
-                            }}
-                          />
-                        </div>
-                        <div className="px-2.5 py-2">
-                          <div className="text-[12px] font-medium text-ink">{taxon.label}</div>
-                          <div className="text-[11px] font-mono text-inkMuted">
-                            {taxonCounts[taxon.key]} obs
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </SmoothScrollSection>
               </div>
 
               {/* Right 4 columns */}

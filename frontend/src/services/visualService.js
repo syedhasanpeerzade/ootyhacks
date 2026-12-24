@@ -1,4 +1,4 @@
-import { apiClient } from "./api";
+import { apiClient, invalidateApiCache } from "./api";
 
 export async function analyzeImageUpload(file, metadata = {}, onUploadProgress) {
   const formData = new FormData();
@@ -29,5 +29,6 @@ export async function analyzeImageUpload(file, metadata = {}, onUploadProgress) 
       }
     }
   });
+  invalidateApiCache();
   return data;
 }

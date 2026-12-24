@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
-import { fetchObservations, fuseObservations } from "../services/observationService";
+import { fetchObservations, fuseObservations, peekEvidenceCache } from "../services/observationService";
 import { extractApiError, resolveMediaUrl } from "../services/api";
 import { formatConfidence, formatCoordinates, formatDateTime, humanizeLabel } from "../utils/formatters";
 import { PriorityBadge, ProvenanceBadge, StatusBadge } from "../components/common/StatusBadge";
@@ -18,9 +18,18 @@ import { SmoothScrollSection } from "../components/common/SmoothScrollSection";
 export default function EvidenceInspector() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
-  const [observations, setObservations] = useState([]);
-  const [selectedId, setSelectedId] = useState(searchParams.get("id") || "");
-  const [loading, setLoading] = useState(true);
+  const [initialCache] = useState(() => peekEvidenceCache());
+  const [observations, setObservations] = useState(() =>
+    Array.isArray(initialCache) ? initialCache : []
+  );
+  const [selectedId, setSelectedId] = useState(() => {
+    const paramId = searchParams.get("id");
+    if (paramId) return paramId;
+    return Array.isArray(initialCache) && initialCache.length ? String(initialCache[0].id) : "";
+  });
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
 
   const [audioObsId, setAudioObsId] = useState("");
@@ -29,14 +38,16 @@ export default function EvidenceInspector() {
   const [fusionError, setFusionError] = useState(null);
   const [fusing, setFusing] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekEvidenceCache() || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
-      const data = await fetchObservations({ limit: 150 });
+      const data = await fetchObservations({ limit: 150 }, forceRefresh ? { forceRefresh: true } : undefined);
       const list = Array.isArray(data) ? data : [];
       setObservations(list);
-      if (!selectedId && list.length) {
+      if (!selectedIdRef.current && list.length) {
         setSelectedId(String(list[0].id));
       }
     } catch (err) {
@@ -44,11 +55,20 @@ export default function EvidenceInspector() {
     } finally {
       setLoading(false);
     }
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    const paramId = searchParams.get("id");
+    if (paramId && paramId !== selectedIdRef.current) {
+      setSelectedId(paramId);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   useEffect(() => {
     if (loading) return;

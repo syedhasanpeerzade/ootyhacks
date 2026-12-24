@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Search, X } from "lucide-react";
-import { fetchObservations } from "../services/observationService";
+import { fetchObservations, peekResearchCache } from "../services/observationService";
 import { fetchSpecies } from "../services/dashboardService";
 import { extractApiError } from "../services/api";
 import { formatConfidence, formatCoordinates, formatDateTime, humanizeLabel } from "../utils/formatters";
@@ -62,14 +62,19 @@ export default function Research() {
   const initialTab = searchParams.get("tab") === "species" ? "species" : "observations";
   const initialType = searchParams.get("type") || "all";
 
+  const [initialCache] = useState(() => peekResearchCache());
   const [tab, setTab] = useState(initialTab);
   const [query, setQuery] = useState(initialQuery);
   const [typeFilter, setTypeFilter] = useState(initialType);
   const [statusFilter, setStatusFilter] = useState("all");
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
-  const [observations, setObservations] = useState([]);
-  const [species, setSpecies] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [observations, setObservations] = useState(() =>
+    Array.isArray(initialCache?.observations) ? initialCache.observations : []
+  );
+  const [species, setSpecies] = useState(() =>
+    Array.isArray(initialCache?.species) ? initialCache.species : []
+  );
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
 
   useEffect(() => {
@@ -100,8 +105,10 @@ export default function Research() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   const hasActiveFilters = query.trim() !== "" || typeFilter !== "all" || statusFilter !== "all";
 

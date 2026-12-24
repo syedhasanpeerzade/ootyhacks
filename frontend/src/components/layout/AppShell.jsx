@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { X } from "lucide-react";
 import { fetchDashboardSummary, fetchHealth } from "../../services/dashboardService";
 import { FEATURE_GUIDE } from "../../utils/featureGuide";
+import { PageTransitionStage } from "./PageTransitionStage";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
@@ -46,16 +47,14 @@ const FEATURE_DIRECTORY_KEYS = [
 export function AppShell() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [apiStatus, setApiStatus] = useState("checking");
+  const [apiSummary, setApiSummary] = useState(null);
   const [openAlertCount, setOpenAlertCount] = useState(0);
+  const [unknownCandidateCount, setUnknownCandidateCount] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
-  const location = useLocation();
-  const isHome = location.pathname === "/";
 
-  useEffect(() => {
-    if (!location.hash) {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
-  }, [location.pathname, location.hash]);
+  const openMobileMenu = useCallback(() => setMobileOpen(true), []);
+  const closeMobileMenu = useCallback(() => setMobileOpen(false), []);
+  const toggleGuide = useCallback(() => setGuideOpen((prev) => !prev), []);
 
   useEffect(() => {
     if (!guideOpen) return undefined;
@@ -76,7 +75,9 @@ export function AppShell() {
         ]);
         if (active) {
           setApiStatus(health?.status === "ok" ? "connected" : "error");
+          setApiSummary(summary || null);
           setOpenAlertCount(summary?.open_alert_count || 0);
+          setUnknownCandidateCount(summary?.unknown_candidate_count || 0);
         }
       } catch {
         if (active) setApiStatus("error");
@@ -94,17 +95,19 @@ export function AppShell() {
     <div className="min-h-screen bg-canvas text-ink">
       <Sidebar
         openAlertCount={openAlertCount}
+        unknownCandidateCount={unknownCandidateCount}
         mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
+        onCloseMobile={closeMobileMenu}
       />
 
-      <div className="lg:pl-[232px] min-h-screen flex flex-col">
+      <div className="lg:pl-[244px] min-h-screen flex flex-col">
         <div className="relative flex-1 flex flex-col">
           <TopBar
             apiStatus={apiStatus}
-            onOpenMobileMenu={() => setMobileOpen(true)}
-            onOpenGuide={() => setGuideOpen((prev) => !prev)}
-            overlay={isHome}
+            apiSummary={apiSummary}
+            onOpenMobileMenu={openMobileMenu}
+            onOpenGuide={toggleGuide}
+            overlay={false}
           />
 
           {guideOpen && (
@@ -122,7 +125,7 @@ export function AppShell() {
                 <div className="flex items-start justify-between gap-3 border-b border-line pb-3">
                   <div>
                     <h2 id="canopy-guide-title" className="text-base font-semibold text-ink">
-                      Canopy ai Platform Guide
+                      Canopy AI Platform Guide
                     </h2>
                     <p className="mt-1 text-xs text-inkMuted">
                       Understand how wildlife uploads flow into observations, discovery triage, similarity clusters, and evidence verification.
@@ -193,13 +196,13 @@ export function AppShell() {
             </div>
           )}
 
-          <main className={isHome ? "flex-1" : "flex-1 px-4 py-6 lg:px-7 max-w-[1440px] w-full mx-auto"}>
-            <Outlet />
+          <main className="flex-1 flex flex-col">
+            <PageTransitionStage />
           </main>
         </div>
 
-        <footer className="border-t border-line px-4 py-3.5 lg:px-7 text-[11px] text-inkDim flex flex-wrap items-center justify-between gap-2">
-          <span>Canopy ai Biodiversity Research Platform</span>
+        <footer className="border-t border-line px-4 py-3.5 lg:px-7 text-[11px] text-inkMuted flex flex-wrap items-center justify-between gap-2">
+          <span>Canopy AI Biodiversity Research Platform</span>
           <div className="flex items-center gap-4">
             <Link to="/terms" className="hover:text-inkMuted">Terms</Link>
             <Link to="/privacy" className="hover:text-inkMuted">Privacy</Link>

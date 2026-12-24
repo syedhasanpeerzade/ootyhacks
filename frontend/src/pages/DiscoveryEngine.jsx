@@ -13,6 +13,7 @@ import {
 import {
   fetchDiscoveryClusters,
   fetchUnknownCandidates,
+  peekDiscoveryCache,
   runDiscoveryClustering
 } from "../services/discoveryService";
 import { extractApiError } from "../services/api";
@@ -38,15 +39,20 @@ const TOOLTIP_STYLE = {
   color: "#F1F5F3"
 };
 
-export default function DiscoveryEngine() {
+export default function DiscoveryEngine({ mode } = {}) {
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const isClusterMode = location.pathname === "/cluster-explorer";
+  const isClusterMode = mode ? mode === "cluster" : location.pathname === "/cluster-explorer";
   const sortMode = searchParams.get("sort");
 
-  const [candidates, setCandidates] = useState([]);
-  const [clusters, setClusters] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialCache] = useState(() => peekDiscoveryCache());
+  const [candidates, setCandidates] = useState(() =>
+    Array.isArray(initialCache?.candidates) ? initialCache.candidates : []
+  );
+  const [clusters, setClusters] = useState(() =>
+    Array.isArray(initialCache?.clusters) ? initialCache.clusters : []
+  );
+  const [loading, setLoading] = useState(() => !initialCache);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState(null);
   const [runMessage, setRunMessage] = useState(null);
@@ -55,13 +61,16 @@ export default function DiscoveryEngine() {
   const [minSamples, setMinSamples] = useState("2");
   const [modality, setModality] = useState("all");
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekDiscoveryCache() || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
+      const opts = forceRefresh ? { forceRefresh: true } : undefined;
       const [unkRes, cluRes] = await Promise.all([
-        fetchUnknownCandidates(),
-        fetchDiscoveryClusters()
+        fetchUnknownCandidates(opts),
+        fetchDiscoveryClusters(opts)
       ]);
       setCandidates(Array.isArray(unkRes) ? unkRes : []);
       setClusters(Array.isArray(cluRes) ? cluRes : []);
@@ -73,8 +82,10 @@ export default function DiscoveryEngine() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   const handleRunClustering = async (event) => {
     if (event) event.preventDefault();
@@ -371,7 +382,7 @@ export default function DiscoveryEngine() {
             to={isClusterMode ? "/discovery-queue" : "/cluster-explorer"}
             className="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
           >
-            <span>{isClusterMode ? "View Candidate Queue" : "Open Cluster Explorer"}</span>
+            <span>{isClusterMode ? "View Candidate Queue" : "Open Sound & Photo Clusters"}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>

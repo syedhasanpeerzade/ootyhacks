@@ -1,8 +1,14 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { HelpCircle, Menu, Search, Sun, User, X } from "lucide-react";
+import { HelpCircle, Info, Menu, Search, Sun, User, X } from "lucide-react";
 
-export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = false }) {
+export const TopBar = memo(function TopBar({
+  apiStatus,
+  apiSummary,
+  onOpenMobileMenu,
+  onOpenGuide,
+  overlay = false
+}) {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
@@ -16,12 +22,35 @@ export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = fal
     }
   };
 
-  const apiTitle =
+  const demoCount = apiSummary?.demo_observation_count ?? 0;
+  const totalCount = apiSummary?.total_observations ?? 0;
+
+  const statusMeta =
     apiStatus === "connected"
-      ? "Connected to FastAPI backend"
+      ? {
+          label: "Live API",
+          pill: "border-accent/40 bg-black/60 text-accent",
+          dot: "bg-accent",
+          tooltip:
+            demoCount > 0
+              ? `Backend connected · showing ${demoCount} sample Western Ghats records.`
+              : totalCount > 0
+                ? `Backend connected · ${totalCount} Western Ghats records loaded.`
+                : "Backend connected · live biodiversity database ready."
+        }
       : apiStatus === "checking"
-        ? "Checking backend connection..."
-        : "Backend server unreachable. Start FastAPI and refresh.";
+        ? {
+            label: "Connecting",
+            pill: "border-lineStrong bg-black/60 text-inkMuted",
+            dot: "bg-inkMuted animate-pulse",
+            tooltip: "Checking connection to FastAPI backend..."
+          }
+        : {
+            label: "API Error",
+            pill: "border-danger/50 bg-black/65 text-danger",
+            dot: "bg-danger",
+            tooltip: "Backend server unreachable. Start FastAPI and refresh."
+          };
 
   return (
     <header
@@ -31,7 +60,7 @@ export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = fal
           : "sticky top-0 border-b border-line bg-canvas"
       }`}
     >
-      <div className="flex items-center gap-3 flex-1 max-w-md">
+      <div className="flex items-center gap-3 flex-1">
         <button
           type="button"
           onClick={onOpenMobileMenu}
@@ -41,15 +70,37 @@ export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = fal
           <Menu className="h-4 w-4" />
         </button>
 
-        <form onSubmit={handleSearch} className="relative flex-1">
+        {/* Status badge + hover/focus-only tooltip */}
+        <div className="relative hidden sm:inline-flex items-center group">
+          <div
+            tabIndex={0}
+            role="status"
+            aria-label={`${statusMeta.label}. ${statusMeta.tooltip}`}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${statusMeta.pill}`}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
+            <span>{statusMeta.label}</span>
+            <Info className="h-3 w-3 opacity-80" aria-hidden="true" />
+          </div>
+          <div
+            role="tooltip"
+            className="pointer-events-none absolute left-0 top-full z-40 mt-2 w-60 rounded-lg border border-lineStrong bg-surface/95 px-3 py-2 text-[11px] leading-snug text-inkMuted shadow-card opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-within:opacity-100"
+          >
+            {statusMeta.tooltip}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2.5 shrink-0">
+        <form onSubmit={handleSearch} className="relative w-44 sm:w-64 md:w-72">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-inkMuted" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search species, habitats, or codes (Enter)..."
+            placeholder="Search species, regions..."
             aria-label="Search species, regions or observations"
-            className="w-full rounded-full border border-white/15 bg-black/60 py-2 pl-9 pr-8 text-[12.5px] text-ink placeholder:text-inkMuted focus:border-accent/60 focus:outline-none"
+            className="w-full rounded-full border border-white/15 bg-black/60 py-1.5 pl-9 pr-7 text-[12.5px] text-ink placeholder:text-inkMuted focus:border-accent/60 focus:outline-none"
           />
           {query && (
             <button
@@ -62,36 +113,18 @@ export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = fal
             </button>
           )}
         </form>
-      </div>
 
-      <div className="flex items-center gap-2.5 shrink-0">
         {onOpenGuide && (
           <button
             type="button"
             onClick={onOpenGuide}
-            title="How Canopy ai works"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-medium text-inkMuted hover:border-accent/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+            title="How Canopy AI works"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11.5px] font-medium text-inkMuted hover:border-accent/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
           >
             <HelpCircle className="h-3.5 w-3.5 text-accent" />
             <span>Guide</span>
           </button>
         )}
-
-        <span
-          title={apiTitle}
-          className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium ${
-            apiStatus === "connected"
-              ? "border-accent/40 bg-black/60 text-accent"
-              : "border-warn/40 bg-black/60 text-warn"
-          }`}
-        >
-          <span
-            className={`h-1.5 w-1.5 rounded-full ${
-              apiStatus === "connected" ? "bg-accent" : "bg-warn"
-            }`}
-          />
-          {apiStatus === "connected" ? "Live API" : apiStatus === "checking" ? "Syncing" : "Offline"}
-        </span>
 
         <button
           type="button"
@@ -114,4 +147,4 @@ export function TopBar({ apiStatus, onOpenMobileMenu, onOpenGuide, overlay = fal
       </div>
     </header>
   );
-}
+});

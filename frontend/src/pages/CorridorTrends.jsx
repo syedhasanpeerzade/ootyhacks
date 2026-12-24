@@ -11,7 +11,12 @@ import {
   XAxis,
   YAxis
 } from "recharts";
-import { fetchDashboardSummary, fetchHabitats, fetchRecentObservations } from "../services/dashboardService";
+import {
+  fetchDashboardSummary,
+  fetchHabitats,
+  fetchRecentObservations,
+  peekCorridorCache
+} from "../services/dashboardService";
 import { extractApiError } from "../services/api";
 import { humanizeLabel } from "../utils/formatters";
 import { EmptyState, ErrorState, InfoTip, LoadingState, PageHelp } from "../components/common/StateViews";
@@ -27,20 +32,28 @@ const TOOLTIP_STYLE = {
 
 export default function CorridorTrends() {
   const location = useLocation();
-  const [summary, setSummary] = useState(null);
-  const [habitats, setHabitats] = useState([]);
-  const [observations, setObservations] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [initialCache] = useState(() => peekCorridorCache());
+  const [summary, setSummary] = useState(() => initialCache?.summary ?? null);
+  const [habitats, setHabitats] = useState(() =>
+    Array.isArray(initialCache?.habitats) ? initialCache.habitats : []
+  );
+  const [observations, setObservations] = useState(() =>
+    Array.isArray(initialCache?.observations) ? initialCache.observations : []
+  );
+  const [loading, setLoading] = useState(() => !initialCache);
   const [error, setError] = useState(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const loadData = useCallback(async (forceRefresh = false) => {
+    if (!peekCorridorCache() || forceRefresh) {
+      setLoading(true);
+    }
     setError(null);
     try {
+      const opts = forceRefresh ? { forceRefresh: true } : undefined;
       const [sumRes, habRes, obsRes] = await Promise.all([
-        fetchDashboardSummary(),
-        fetchHabitats(),
-        fetchRecentObservations(100)
+        fetchDashboardSummary(opts),
+        fetchHabitats(opts),
+        fetchRecentObservations(100, opts)
       ]);
       setSummary(sumRes);
       setHabitats(Array.isArray(habRes) ? habRes : []);
@@ -53,8 +66,10 @@ export default function CorridorTrends() {
   }, []);
 
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    if (!initialCache) {
+      loadData();
+    }
+  }, [initialCache, loadData]);
 
   useEffect(() => {
     if (loading || !location.hash) return;

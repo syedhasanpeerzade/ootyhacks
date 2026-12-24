@@ -12,6 +12,57 @@ export const apiClient = axios.create({
   }
 });
 
+const DEFAULT_CACHE_TTL_MS = 30000;
+const responseCache = new Map();
+const inflightRequests = new Map();
+
+function buildCacheKey(url, params) {
+  if (!params || Object.keys(params).length === 0) return url;
+  const sorted = Object.keys(params)
+    .sort()
+    .map((k) => `${k}=${String(params[k])}`)
+    .join("&");
+  return `${url}?${sorted}`;
+}
+
+export function peekCachedGet(url, params, maxAgeMs = DEFAULT_CACHE_TTL_MS) {
+  const key = buildCacheKey(url, params);
+  const entry = responseCache.get(key);
+  if (!entry) return undefined;
+  if (Date.now() - entry.ts > maxAgeMs) return undefined;
+  return entry.data;
+}
+
+export async function cachedGet(url, params, { forceRefresh = false, ttlMs = DEFAULT_CACHE_TTL_MS } = {}) {
+  const key = buildCacheKey(url, params);
+
+  if (!forceRefresh) {
+    const cached = peekCachedGet(url, params, ttlMs);
+    if (cached !== undefined) return cached;
+  }
+
+  if (!forceRefresh && inflightRequests.has(key)) {
+    return inflightRequests.get(key);
+  }
+
+  const req = apiClient
+    .get(url, params ? { params } : undefined)
+    .then(({ data }) => {
+      responseCache.set(key, { data, ts: Date.now() });
+      return data;
+    })
+    .finally(() => {
+      inflightRequests.delete(key);
+    });
+
+  inflightRequests.set(key, req);
+  return req;
+}
+
+export function invalidateApiCache() {
+  responseCache.clear();
+}
+
 /**
  * Convert a FastAPI media URL (e.g. /media/spectrograms/...) to an absolute URL.
  */

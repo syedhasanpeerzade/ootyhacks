@@ -51,7 +51,10 @@ function ObservationMapComponent({ locations = [], heightClass = "h-[300px]", sh
   }
 
   return (
-    <div className={`relative rounded-xl border border-line overflow-hidden ${heightClass}`}>
+    <div
+      style={{ contain: "layout style paint" }}
+      className={`relative rounded-xl border border-line overflow-hidden ${heightClass}`}
+    >
       <MapContainer center={center} zoom={6} scrollWheelZoom={false} preferCanvas className="h-full w-full z-0">
         <TileLayer
           attribution="Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
