@@ -1,11 +1,14 @@
 """Audio intelligence service: validation, feature extraction, spectrogram generation, and model adapter."""
 
 import hashlib
+import logging
 import math
 import shutil
 import wave
 from pathlib import Path
 from typing import Any, Protocol
+
+logger = logging.getLogger(__name__)
 
 import numpy as np
 
@@ -287,38 +290,39 @@ def analyze_audio_file(
     adapter: AudioModelAdapter | None = None,
 ) -> dict[str, Any]:
     """Run full audio analysis pipeline via the configured model adapter."""
-    # The shared Beyond the Canopy pipeline is the primary AIML integration. Keep
-    # the demo adapter available only when explicitly selected by a caller.
     if adapter is None:
-        from services.aiml_integration import analyze_audio
+        try:
+            from services.aiml_integration import analyze_audio, is_external_pipeline_available
 
-        integrated = analyze_audio(file_path, file_path.stem)
-        features = integrated.pop("features")
-        integrated_spectrogram = integrated.pop("spectrogram_path", None)
-        embedding = integrated.pop("embedding")
-        prediction = {key: integrated.pop(key) for key in (
-            "predicted_label", "signal_class", "confidence", "is_unknown_candidate",
-            "requires_expert_review", "alternatives",
-        )}
-        spectrogram_created = False
-        if integrated_spectrogram:
-            source = Path(integrated_spectrogram)
-            if source.is_file():
-                spectrogram_output_path.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(source, spectrogram_output_path)
-                spectrogram_created = True
-        return {
-            "features": features,
-            "embedding": embedding,
-            "spectrogram_created": spectrogram_created,
-            "prediction": prediction,
-            "model_name": integrated["model_name"],
-            "model_version": integrated["model_version"],
-            "is_simulated": integrated["is_simulated"],
-            "aiml_result": integrated["aiml_result"],
-        }
+            if is_external_pipeline_available():
+                integrated = analyze_audio(file_path, file_path.stem)
+                features = integrated.pop("features")
+                integrated_spectrogram = integrated.pop("spectrogram_path", None)
+                embedding = integrated.pop("embedding")
+                prediction = {key: integrated.pop(key) for key in (
+                    "predicted_label", "signal_class", "confidence", "is_unknown_candidate",
+                    "requires_expert_review", "alternatives",
+                )}
+                spectrogram_created = False
+                if integrated_spectrogram:
+                    source = Path(integrated_spectrogram)
+                    if source.is_file():
+                        spectrogram_output_path.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(source, spectrogram_output_path)
+                        spectrogram_created = True
+                return {
+                    "features": features,
+                    "embedding": embedding,
+                    "spectrogram_created": spectrogram_created,
+                    "prediction": prediction,
+                    "model_name": integrated["model_name"],
+                    "model_version": integrated["model_version"],
+                    "is_simulated": integrated["is_simulated"],
+                    "aiml_result": integrated["aiml_result"],
+                }
+        except (FileNotFoundError, ModuleNotFoundError, RuntimeError) as exc:
+            logger.warning("External AIML audio pipeline unavailable (%s); trying Gemini/local adapter.", exc)
 
-    active_adapter = adapter or DemoAudioClassifierAdapter()
     features, embedding, y, sr = extract_audio_features(file_path)
     spectrogram_created = generate_spectrogram(
         y=y,
@@ -326,6 +330,28 @@ def analyze_audio_file(
         output_path=spectrogram_output_path,
         title=f"Spectrogram: {original_filename}",
     )
+
+    if adapter is None:
+        from services.gemini_adapter import GeminiAudioClassifierAdapter, get_gemini_config
+
+        gemini_key, gemini_model = get_gemini_config()
+        if gemini_key:
+            try:
+                gem_adapter = GeminiAudioClassifierAdapter(gemini_key, gemini_model)
+                prediction = gem_adapter.predict_from_file(file_path, original_filename)
+                return {
+                    "features": features,
+                    "embedding": embedding,
+                    "spectrogram_created": spectrogram_created,
+                    "prediction": prediction,
+                    "model_name": gem_adapter.model_name,
+                    "model_version": gem_adapter.model_version,
+                    "is_simulated": False,
+                }
+            except Exception as exc:
+                logger.warning("Gemini Audio call failed (%s); falling back to DemoAudioClassifierAdapter.", exc)
+
+    active_adapter = adapter or DemoAudioClassifierAdapter()
     prediction = active_adapter.predict(features, original_filename)
 
     return {

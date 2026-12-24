@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import { TaxonIcon } from "../common/TaxonIcon";
+import { useStackedCardCovered } from "../StackedDeck";
 
 function canPlayHoverVideo() {
   if (typeof window === "undefined" || !window.matchMedia) return false;
@@ -55,6 +56,7 @@ export function TaxonCard({ taxon, count, hoverVideoSrc }) {
   const videoRef = useRef(null);
   const [videoActive, setVideoActive] = useState(false);
   const resolvedVideoSrc = hoverVideoSrc ?? taxon.hoverVideoSrc ?? null;
+  const isCardCovered = useStackedCardCovered();
 
   const stopVideo = useCallback(() => {
     setVideoActive(false);
@@ -64,8 +66,14 @@ export function TaxonCard({ taxon, count, hoverVideoSrc }) {
     }
   }, []);
 
+  useEffect(() => {
+    if (isCardCovered) {
+      stopVideo();
+    }
+  }, [isCardCovered, stopVideo]);
+
   const startVideo = useCallback(() => {
-    if (!resolvedVideoSrc || !canPlayHoverVideo()) {
+    if (isCardCovered || !resolvedVideoSrc || !canPlayHoverVideo()) {
       stopVideo();
       return;
     }

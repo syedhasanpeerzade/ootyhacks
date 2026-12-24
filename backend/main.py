@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from database import BASE_DIR, get_db, init_db
-from routers import audio, dashboard, discoveries, ecology, ghost_population, images, observations, species
+from routers import audio, dashboard, discoveries, ecology, ghost_population, images, multimodal, observations, species
 from schemas import HealthResponse
 
 
@@ -20,6 +20,7 @@ async def lifespan(_app: FastAPI):
     init_db()
     (BASE_DIR / "uploads" / "audio").mkdir(parents=True, exist_ok=True)
     (BASE_DIR / "uploads" / "images").mkdir(parents=True, exist_ok=True)
+    (BASE_DIR / "uploads" / "videos").mkdir(parents=True, exist_ok=True)
     (BASE_DIR / "generated" / "spectrograms").mkdir(parents=True, exist_ok=True)
     yield
 
@@ -47,10 +48,12 @@ app.add_middleware(
 # Serve uploaded media and generated spectrogram images directly for frontend display.
 (BASE_DIR / "uploads" / "audio").mkdir(parents=True, exist_ok=True)
 (BASE_DIR / "uploads" / "images").mkdir(parents=True, exist_ok=True)
+(BASE_DIR / "uploads" / "videos").mkdir(parents=True, exist_ok=True)
 (BASE_DIR / "generated" / "spectrograms").mkdir(parents=True, exist_ok=True)
 
 app.mount("/media/audio", StaticFiles(directory=str(BASE_DIR / "uploads" / "audio")), name="audio_media")
 app.mount("/media/images", StaticFiles(directory=str(BASE_DIR / "uploads" / "images")), name="image_media")
+app.mount("/media/videos", StaticFiles(directory=str(BASE_DIR / "uploads" / "videos")), name="video_media")
 app.mount("/media/spectrograms", StaticFiles(directory=str(BASE_DIR / "generated" / "spectrograms")), name="spectrogram_media")
 
 # Register API routers.
@@ -62,6 +65,7 @@ app.include_router(species.router)
 app.include_router(discoveries.router)
 app.include_router(ecology.router)
 app.include_router(ghost_population.router)
+app.include_router(multimodal.router)
 
 
 @app.get("/", tags=["Health"])

@@ -12,13 +12,21 @@ from typing import Any
 WORKSPACE_ROOT = Path(__file__).resolve().parents[3]
 
 
+def is_external_pipeline_available() -> bool:
+    """Return True only when the external Beyond the Canopy root main.py exists on disk."""
+    return (WORKSPACE_ROOT / "main.py").is_file()
+
+
 @lru_cache(maxsize=1)
 def pipeline() -> Any:
     """Load the root AIML orchestrator under a distinct module name."""
+    entry = WORKSPACE_ROOT / "main.py"
+    if not entry.is_file():
+        raise FileNotFoundError(f"External AIML pipeline entrypoint not found at {entry}")
     root = str(WORKSPACE_ROOT)
     if root not in sys.path:
         sys.path.insert(0, root)
-    spec = importlib.util.spec_from_file_location("beyond_canopy_pipeline", WORKSPACE_ROOT / "main.py")
+    spec = importlib.util.spec_from_file_location("beyond_canopy_pipeline", entry)
     if spec is None or spec.loader is None:
         raise RuntimeError("Could not load the Beyond the Canopy AIML pipeline.")
     module = importlib.util.module_from_spec(spec)

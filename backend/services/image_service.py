@@ -1,7 +1,10 @@
 """Visual intelligence service: camera-trap image validation and replaceable detector adapter."""
 
+import logging
 from pathlib import Path
 from typing import Any, Protocol
+
+logger = logging.getLogger(__name__)
 
 import numpy as np
 from PIL import Image, ImageStat
@@ -147,20 +150,56 @@ def analyze_image_file(
 ) -> dict[str, Any]:
     """Validate an image, extract metadata/embedding, and run detection via the configured adapter."""
     if adapter is None:
-        from services.aiml_integration import analyze_image
+        try:
+            from services.aiml_integration import analyze_image, is_external_pipeline_available
 
-        with Image.open(file_path) as img:
-            img.load()
-            width, height, mode = img.size[0], img.size[1], img.mode
-        integrated = analyze_image(
-            file_path, file_path.stem, latitude=latitude, longitude=longitude, habitat=habitat
-        )
-        return {"width": width, "height": height, "mode": mode,
-                "embedding": integrated["embedding"], "detections": integrated["detections"],
-                "model_name": integrated["model_name"], "model_version": integrated["model_version"],
-                "is_simulated": integrated["is_simulated"],
-                "model_available": integrated["model_available"],
-                "aiml_result": integrated["aiml_result"]}
+            if is_external_pipeline_available():
+                with Image.open(file_path) as img:
+                    img.load()
+                    width, height, mode = img.size[0], img.size[1], img.mode
+                integrated = analyze_image(
+                    file_path, file_path.stem, latitude=latitude, longitude=longitude, habitat=habitat
+                )
+                return {
+                    "width": width,
+                    "height": height,
+                    "mode": mode,
+                    "embedding": integrated["embedding"],
+                    "detections": integrated["detections"],
+                    "model_name": integrated["model_name"],
+                    "model_version": integrated["model_version"],
+                    "is_simulated": integrated["is_simulated"],
+                    "model_available": integrated["model_available"],
+                    "aiml_result": integrated["aiml_result"],
+                }
+        except (FileNotFoundError, ModuleNotFoundError, RuntimeError) as exc:
+            logger.warning("External AIML image pipeline unavailable (%s); trying Gemini/local adapter.", exc)
+
+        # Prefer real Gemini Vision adapter when GEMINI_API_KEY is configured in backend/.env
+        from services.gemini_adapter import GeminiImageDetectorAdapter, get_gemini_config
+
+        gemini_key, gemini_model = get_gemini_config()
+        if gemini_key:
+            try:
+                gem_adapter = GeminiImageDetectorAdapter(gemini_key, gemini_model)
+                with Image.open(file_path) as img:
+                    img.load()
+                    width, height = img.size
+                    mode = img.mode
+                    embedding = _extract_image_embedding(img)
+                    raw_detections = gem_adapter.detect(img, original_filename)
+                return {
+                    "width": width,
+                    "height": height,
+                    "mode": mode,
+                    "embedding": embedding,
+                    "detections": raw_detections,
+                    "model_name": gem_adapter.model_name,
+                    "model_version": gem_adapter.model_version,
+                    "is_simulated": False,
+                }
+            except Exception as exc:
+                logger.warning("Gemini Vision call failed (%s); falling back to DemoImageDetectorAdapter.", exc)
 
     active_adapter = adapter or DemoImageDetectorAdapter()
     with Image.open(file_path) as img:

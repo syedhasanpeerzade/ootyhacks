@@ -9,6 +9,7 @@ import CorridorTrends from "./pages/CorridorTrends";
 import ValidationLab from "./pages/ValidationLab";
 import FieldResearch from "./pages/FieldResearch";
 import GhostPopulation from "./pages/GhostPopulation";
+import MultimodalIntelligence from "./pages/MultimodalIntelligence";
 import InvestigationAlerts from "./pages/InvestigationAlerts";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/cluster-explorer" element={<DiscoveryEngine />} />
             <Route path="/corridor-trends" element={<CorridorTrends />} />
             <Route path="/validation-lab" element={<ValidationLab />} />
+            <Route path="/multimodal-intelligence" element={<MultimodalIntelligence />} />
             <Route path="/field-research" element={<FieldResearch />} />
             <Route path="/ghost-population" element={<GhostPopulation />} />
             <Route path="/alerts" element={<InvestigationAlerts />} />

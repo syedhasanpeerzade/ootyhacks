@@ -139,7 +139,24 @@ export const FEATURE_GUIDE = {
     ],
     nextSteps: [
       { label: "Inspect Saved Evidence", to: "/evidence-inspector" },
+      { label: "Open 12-Agent Multimodal Studio", to: "/multimodal-intelligence" },
       { label: "Check Discovery Queue", to: "/discovery-queue" }
+    ]
+  },
+  multimodalIntelligence: {
+    title: "12-Agent Multimodal Studio",
+    to: "/multimodal-intelligence",
+    shortRole: "Unified camera, audio, voice, video & GPS AI",
+    whatItDoes:
+      "Ingests any combination of live camera captures, wildlife photos, animal recordings, spoken observer descriptions, videos, text notes, and GPS coordinates into one unified observation analyzed by 12 specialist AI agents.",
+    whenToUse:
+      "Use whenever you have multi-source field evidence, spoken observations, or video clips and want cross-modal agreement checks plus a complete scientific report.",
+    actions: "Attach evidence in Channels A-F, review the staged summary, click START INTELLIGENCE ANALYSIS, watch live agent progress, and export JSON or PDF.",
+    outcome:
+      "Produces a traceable wildlife dossier separating verified sensor facts, AI predictions, and unverified user claims without inventing certainty on conflicting inputs.",
+    nextSteps: [
+      { label: "Single-File Lab", to: "/validation-lab" },
+      { label: "Ghost Population Analysis", to: "/ghost-population" }
     ]
   },
   fieldResearch: {

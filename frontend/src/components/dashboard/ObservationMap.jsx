@@ -1,5 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Circle, CircleMarker, MapContainer, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { useStackedCardCovered } from "../StackedDeck";
 import { Loader2, LocateFixed, Maximize2, Minimize2, RefreshCw } from "lucide-react";
 import {
   fetchLiveObservationsInBounds,
@@ -50,6 +52,7 @@ const MapEventBridge = memo(function MapEventBridge({
   mapRef,
   onBoundsSettled,
   isFullscreen,
+  isCovered,
   flyTarget,
   onFlyStarted
 }) {
@@ -68,11 +71,15 @@ const MapEventBridge = memo(function MapEventBridge({
   }, [map, mapRef, onBoundsSettled]);
 
   useEffect(() => {
+    if (isCovered) {
+      map.stop();
+      return undefined;
+    }
     const t = window.setTimeout(() => {
       map.invalidateSize({ animate: false });
     }, 90);
     return () => window.clearTimeout(t);
-  }, [map, isFullscreen]);
+  }, [map, isFullscreen, isCovered]);
 
   useEffect(() => {
     if (!flyTarget) return;
@@ -98,6 +105,7 @@ const MapEventBridge = memo(function MapEventBridge({
 });
 
 function ObservationMapComponent({ locations = [], heightClass = "h-[320px]", showLegend = true }) {
+  const isCardCovered = useStackedCardCovered();
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const debounceTimerRef = useRef(null);
@@ -177,6 +185,16 @@ function ObservationMapComponent({ locations = [], heightClass = "h-[320px]", sh
       debounceTimerRef.current = window.setTimeout(execute, 450);
     }
   }, []);
+
+  useEffect(() => {
+    if (!isCardCovered) return;
+    if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current);
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+    if (watchIdRef.current !== null && typeof navigator !== "undefined" && navigator.geolocation) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+  }, [isCardCovered]);
 
   useEffect(() => {
     return () => {
@@ -399,7 +417,7 @@ function ObservationMapComponent({ locations = [], heightClass = "h-[320px]", sh
         isFullscreen ? "h-screen w-screen rounded-none border-0" : heightClass
       }`;
 
-  return (
+  const mapContent = (
     <div
       ref={containerRef}
       onWheel={(e) => e.stopPropagation()}
@@ -430,6 +448,7 @@ function ObservationMapComponent({ locations = [], heightClass = "h-[320px]", sh
           mapRef={mapRef}
           onBoundsSettled={fetchForBounds}
           isFullscreen={isFullscreen || cssFullscreenFallback}
+          isCovered={isCardCovered}
           flyTarget={flyTarget}
           onFlyStarted={clearFlyTarget}
         />
@@ -753,6 +772,11 @@ function ObservationMapComponent({ locations = [], heightClass = "h-[320px]", sh
       )}
     </div>
   );
+
+  if (cssFullscreenFallback && typeof document !== "undefined") {
+    return createPortal(mapContent, document.body);
+  }
+  return mapContent;
 }
 
 export const ObservationMap = memo(ObservationMapComponent);

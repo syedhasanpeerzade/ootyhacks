@@ -54,7 +54,8 @@ export const TopBar = memo(function TopBar({
 
   return (
     <header
-      className={`z-20 flex h-16 items-center justify-between gap-4 px-4 lg:px-7 ${
+      data-app-topbar="true"
+      className={`z-50 flex h-16 items-center justify-between gap-4 px-4 lg:px-7 ${
         overlay
           ? "absolute inset-x-0 top-0 bg-gradient-to-b from-black/60 to-transparent"
           : "sticky top-0 border-b border-line bg-canvas"

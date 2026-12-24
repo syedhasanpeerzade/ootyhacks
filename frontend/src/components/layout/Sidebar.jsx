@@ -24,6 +24,7 @@ import {
   PlusCircle,
   Radar,
   ScanSearch,
+  Sparkles,
   Settings,
   Shield,
   SlidersHorizontal,
@@ -94,6 +95,12 @@ const MAIN_ITEMS = [
         to: "/validation-lab?mode=visual",
         icon: Camera,
         match: (loc) => loc.pathname === "/validation-lab" && new URLSearchParams(loc.search).get("mode") === "visual"
+      },
+      {
+        label: "12-Agent Multimodal Studio",
+        to: "/multimodal-intelligence",
+        icon: Sparkles,
+        match: (loc) => loc.pathname === "/multimodal-intelligence"
       }
     ]
   },
@@ -281,7 +288,7 @@ function getActiveSectionKey(pathname) {
   if (pathname.startsWith("/evidence-inspector")) return "evidenceInspector";
   if (pathname.startsWith("/cluster-explorer")) return "clusterExplorer";
   if (pathname.startsWith("/corridor-trends")) return "corridorTrends";
-  if (pathname.startsWith("/validation-lab")) return "validationLab";
+  if (pathname.startsWith("/validation-lab") || pathname.startsWith("/multimodal-intelligence")) return "validationLab";
   if (pathname.startsWith("/field-research")) return "fieldResearch";
   if (pathname.startsWith("/ghost-population")) return "ghostPopulation";
   if (pathname.startsWith("/settings") || pathname.startsWith("/terms")) return "settings";
@@ -360,15 +367,16 @@ export const Sidebar = memo(function Sidebar({
   const handleSubmenuNavigate = (targetUrl) => {
     const [targetPath, targetHash] = targetUrl.split("#");
     const cleanPath = targetPath.split("?")[0] || "/";
-    if (location.pathname === cleanPath) {
-      if (!targetHash) {
-        window.scrollTo({ top: 0, behavior: shouldReduceMotion ? "auto" : "smooth" });
-      } else {
-        const elId = targetHash === "chart" ? "cluster-chart-section" : targetHash;
-        const el = document.getElementById(elId);
-        if (el) {
-          el.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
-        }
+    window.dispatchEvent(
+      new CustomEvent("canopy:scroll-to-panel", {
+        detail: { path: cleanPath, hash: targetHash ? `#${targetHash}` : "" }
+      })
+    );
+    if (location.pathname === cleanPath && targetHash) {
+      const elId = targetHash === "chart" ? "cluster-chart-section" : targetHash;
+      const el = document.getElementById(elId);
+      if (el) {
+        el.scrollIntoView({ behavior: shouldReduceMotion ? "auto" : "smooth", block: "start" });
       }
     }
     onCloseMobile();
@@ -528,7 +536,7 @@ export const Sidebar = memo(function Sidebar({
           type="button"
           aria-label="Close navigation menu"
           onClick={onCloseMobile}
-          className="fixed inset-0 z-30 bg-black/65 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/65 lg:hidden"
         />
       )}
 
@@ -536,7 +544,7 @@ export const Sidebar = memo(function Sidebar({
         aria-label="Sidebar"
         style={{ contain: "layout style" }}
         onMouseLeave={handleNavLeave}
-        className={`fixed inset-y-0 left-0 z-40 flex w-[244px] flex-col border-r border-line bg-sidebar transition-transform duration-200 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-[244px] flex-col border-r border-line bg-sidebar transition-transform duration-200 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >

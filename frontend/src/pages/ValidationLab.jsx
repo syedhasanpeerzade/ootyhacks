@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { PageHelp } from "../components/common/StateViews";
 import AudioIntelligence from "./AudioIntelligence";
 import VisualIntelligence from "./VisualIntelligence";
@@ -61,6 +61,17 @@ export default function ValidationLab() {
           </div>
         </div>
         <PageHelp featureKey="validationLab" />
+        <div className="rounded-xl border border-accent/30 bg-surfaceAlt px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-inkMuted">
+            Want to combine <strong className="text-ink">Live Camera, Photos, Animal Audio, Voice Dictation, Video, Text &amp; GPS</strong> across all 12 specialist AI agents?
+          </span>
+          <Link
+            to="/multimodal-intelligence"
+            className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-canvas hover:bg-accent/90 transition-colors"
+          >
+            Open 12-Agent Multimodal Studio →
+          </Link>
+        </div>
       </div>
 
       {mode === "audio" ? <AudioIntelligence /> : <VisualIntelligence />}
