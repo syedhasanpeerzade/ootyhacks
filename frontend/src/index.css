@@ -43,12 +43,13 @@
 }
 
 .leaflet-container {
-  background: #0c120e;
+  background: #070b08;
   font-family: "Inter", system-ui, sans-serif;
+  overscroll-behavior: contain;
 }
 
 .leaflet-tile-pane {
-  opacity: 0.88;
+  opacity: 1;
 }
 
 .leaflet-popup-content-wrapper {

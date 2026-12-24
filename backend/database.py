@@ -35,6 +35,8 @@ def build_engine_config(raw_url: str | None) -> tuple[str, dict[str, Any], dict[
         parsed = urlsplit(url)
         query_items = dict(parse_qsl(parsed.query, keep_blank_values=True))
         ssl_mode = query_items.pop("sslmode", "").lower()
+        # Strip Prisma-only query parameters that pg8000.connect() rejects.
+        query_items.pop("pgbouncer", None)
 
         # pg8000 is pure-Python (works under strict Windows Application Control) and takes ssl_context instead of sslmode.
         clean_query = urlencode(query_items)
@@ -45,7 +47,12 @@ def build_engine_config(raw_url: str | None) -> tuple[str, dict[str, Any], dict[
         connect_args: dict[str, Any] = {}
         host = (parsed.hostname or "").lower()
         if ssl_mode != "disable" and host not in {"localhost", "127.0.0.1"}:
-            connect_args["ssl_context"] = ssl.create_default_context()
+            ctx = ssl.create_default_context()
+            if ssl_mode == "require":
+                # Standard libpq sslmode=require encrypts transport without OS CA verification (required for Supabase pooler).
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+            connect_args["ssl_context"] = ctx
 
         engine_kwargs: dict[str, Any] = {
             "pool_pre_ping": True,

@@ -370,6 +370,15 @@ export default function Dashboard() {
     [habitats]
   );
   const unknownPendingCount = summary?.unknown_candidate_count ?? unknowns.length;
+  const classifiedCount = useMemo(
+    () => Object.values(taxonCounts).reduce((sum, n) => sum + n, 0),
+    [taxonCounts]
+  );
+  const noiseCount = summary?.environmental_noise_count ?? 0;
+  const breakdownText =
+    noiseCount > 0
+      ? `${classifiedCount} classified · ${unknownPendingCount} pending review · ${noiseCount} noise`
+      : `${classifiedCount} classified · ${unknownPendingCount} pending review`;
 
   const latestDiscovery = unknowns[0] || null;
 
@@ -385,31 +394,34 @@ export default function Dashboard() {
   return (
     <div className="pb-8">
       {/* Hero section */}
-      <section className="snap-section relative h-[205px] sm:h-[220px] xl:h-[230px] w-full overflow-hidden bg-canvas">
-        <img
-          src="/images/hero-leopard.jpg"
-          alt="Indian leopard overlooking misty tropical forest"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-[78%_30%]"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#090D0B]/95 via-[#090D0B]/65 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D0B] via-transparent to-black/20" />
+      <section className="snap-section relative h-[188px] sm:h-[196px] xl:h-[202px] w-full overflow-hidden bg-[#090D0B]">
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[62%] xl:w-[56%] overflow-hidden">
+          <img
+            src="/images/hero-leopard.jpg"
+            alt="Indian leopard overlooking misty tropical forest"
+            decoding="async"
+            className="h-full w-full object-cover object-[76%_52%]"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#090D0B] via-[#090D0B]/50 to-transparent" />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#090D0B] via-[#090D0B]/70 to-transparent md:via-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090D0B] via-transparent to-black/15" />
 
         <div className="relative z-10 flex h-full max-w-[1440px] flex-col justify-center px-5 lg:px-7 pb-3">
-          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-accent">
+          <div className="mb-1 flex items-center gap-2 text-xs font-medium text-accent">
             <span>Canopy AI</span>
             <span className="h-[1.5px] w-8 bg-accent/80" />
           </div>
-          <h1 className="text-2xl sm:text-4xl xl:text-[42px] font-bold tracking-tight leading-[1.08] text-ink">
+          <h1 className="text-2xl sm:text-4xl xl:text-[40px] font-bold tracking-tight leading-[1.06] text-ink">
             Beyond the <span className="text-accent">Canopy</span>
           </h1>
-          <p className="mt-1.5 max-w-md text-xs sm:text-[13.5px] text-inkMuted leading-snug">
+          <p className="mt-1 max-w-md text-xs sm:text-[13.5px] text-inkMuted leading-snug">
             Discover the biodiversity hidden in the Western Ghats.
           </p>
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
+          <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
             <Link
               to="/validation-lab"
               className="inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-1.5 text-xs font-semibold text-canvas transition-colors hover:bg-accentHover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -428,7 +440,7 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1440px] px-4 lg:px-7 -mt-5 relative z-20 space-y-3">
+      <div className="mx-auto max-w-[1440px] px-4 lg:px-7 -mt-5 relative z-20 space-y-2.5">
         {loading ? (
           <LoadingState label="Loading live biodiversity metrics..." />
         ) : error ? (
@@ -440,7 +452,7 @@ export default function Dashboard() {
               aria-label="Key biodiversity statistics"
               className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line rounded-xl border border-line bg-surface/95 shadow-card backdrop-blur-sm"
             >
-              <div className="flex items-center gap-3 px-4 py-3">
+              <div className="flex items-center gap-3 px-4 py-2.5">
                 <Binoculars className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
@@ -457,13 +469,13 @@ export default function Dashboard() {
                     <span>Observations</span>
                     <InfoTip
                       label="About Observations"
-                      text="Total wildlife audio recordings, camera-trap images, and fused events stored in the database."
+                      text={`Total stored observations (${breakdownText}). Classified taxon cards plus pending reviews account for field wildlife detections.`}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 px-4 py-3">
+              <div className="flex items-center gap-3 px-4 py-2.5">
                 <PawPrint className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="text-lg font-bold text-ink tabular-nums leading-none">
@@ -473,13 +485,13 @@ export default function Dashboard() {
                     <span>Species Tracked</span>
                     <InfoTip
                       label="About Species Tracked"
-                      text="Known wildlife species currently registered in the platform taxonomy catalog."
+                      text={`${speciesTrackedCount} species in the catalog across ${classifiedCount} classified observations (${unknownPendingCount} pending review are excluded until verified).`}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 px-4 py-3">
+              <div className="flex items-center gap-3 px-4 py-2.5">
                 <MapPin className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
                 <div className="min-w-0">
                   <div className="text-lg font-bold text-ink tabular-nums leading-none">
@@ -497,7 +509,7 @@ export default function Dashboard() {
 
               <Link
                 to="/discovery-queue"
-                className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-surfaceHover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                className="group flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surfaceHover/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
               >
                 <Search className="h-5 w-5 text-accent shrink-0" aria-hidden="true" />
                 <div className="min-w-0 flex-1">
@@ -521,19 +533,19 @@ export default function Dashboard() {
               <SmoothScrollSection
                 snap={false}
                 aria-label="First-time onboarding"
-                className="rounded-xl border border-accent/35 bg-[linear-gradient(90deg,rgba(22,42,27,0.72)_0%,rgba(18,25,21,0.96)_40%,rgba(15,21,18,0.98)_100%)] px-4 py-3 shadow-card"
+                className="rounded-xl border border-accent/35 bg-[linear-gradient(90deg,rgba(22,42,27,0.72)_0%,rgba(18,25,21,0.96)_40%,rgba(15,21,18,0.98)_100%)] px-3.5 py-2 shadow-card"
               >
-                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
-                  <div className="flex items-start justify-between gap-3 lg:w-[215px] shrink-0">
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                  <div className="flex items-start justify-between gap-3 lg:w-[210px] shrink-0">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accentMuted text-accent">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accentMuted text-accent">
                         <Leaf className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
                         <div className="text-[11px] font-semibold uppercase tracking-wider text-ink">
                           NEW TO CANOPY AI?
                         </div>
-                        <div className="text-[11.5px] text-inkMuted">
+                        <div className="text-[11px] text-inkMuted">
                           Choose where to start:
                         </div>
                       </div>
@@ -550,10 +562,10 @@ export default function Dashboard() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 flex-1">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 flex-1">
                     <Link
                       to="/validation-lab"
-                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-1.5 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <div className="min-w-0">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-accent">
@@ -568,7 +580,7 @@ export default function Dashboard() {
 
                     <Link
                       to="/discovery-queue"
-                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-1.5 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <div className="min-w-0">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-inkMuted">
@@ -583,7 +595,7 @@ export default function Dashboard() {
 
                     <Link
                       to="/research"
-                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-2 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="group flex items-center justify-between gap-2 rounded-lg border border-line bg-surfaceAlt/90 px-3 py-1.5 transition-colors hover:border-accent/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <div className="min-w-0">
                         <div className="text-[10px] font-semibold uppercase tracking-wider text-inkMuted">
@@ -613,23 +625,25 @@ export default function Dashboard() {
             {/* Species Distribution */}
             <SmoothScrollSection
               snap
-              className="rounded-xl border border-line bg-surface p-3.5 shadow-card transition-colors duration-150 hover:border-lineStrong"
+              className="rounded-xl border border-line bg-surface p-3 shadow-card transition-colors duration-150 hover:border-lineStrong"
             >
-              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-base font-semibold tracking-tight text-ink">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[15px] sm:text-base font-semibold tracking-tight text-ink">
                   <span>Species Distribution</span>
                   <InfoTip
                     label="About Species Distribution"
                     text="Observation counts grouped by taxonomic category. Click any card to filter matching records in Species & Records."
                   />
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5 text-[11px] text-inkMuted">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] text-inkMuted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-lineStrong bg-surfaceAlt text-ink">
                       <Play className="h-2 w-2 fill-current translate-x-[0.5px]" aria-hidden="true" />
                     </span>
                     <span>Hover cards to preview</span>
                   </span>
+                  <span aria-hidden="true" className="h-3 w-px bg-lineStrong" />
+                  <span className="text-inkMuted">{breakdownText}</span>
                   {demoObservationCount > 0 && (
                     <>
                       <span aria-hidden="true" className="h-3 w-px bg-lineStrong" />

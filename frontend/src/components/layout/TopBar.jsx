@@ -65,9 +65,10 @@ export const TopBar = memo(function TopBar({
           type="button"
           onClick={onOpenMobileMenu}
           aria-label="Open navigation menu"
-          className="inline-flex lg:hidden items-center justify-center rounded-lg border border-lineStrong bg-surface p-2 text-inkMuted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          className="inline-flex lg:hidden items-center gap-1.5 rounded-lg border border-[#2D4737] bg-[#0B110E]/90 px-2.5 py-1.5 text-[11.5px] font-medium text-ink hover:border-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <Menu className="h-4 w-4" />
+          <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">Menu</span>
         </button>
 
         {/* Status badge + hover/focus-only tooltip */}
@@ -100,7 +101,7 @@ export const TopBar = memo(function TopBar({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search species, regions..."
             aria-label="Search species, regions or observations"
-            className="w-full rounded-full border border-white/15 bg-black/60 py-1.5 pl-9 pr-7 text-[12.5px] text-ink placeholder:text-inkMuted focus:border-accent/60 focus:outline-none"
+            className="w-full rounded-full border border-[#2D4737] bg-[#0B110E]/90 py-1.5 pl-9 pr-7 text-[12.5px] text-ink placeholder:text-[#9CB0A5] shadow-[inset_0_1px_2px_rgba(0,0,0,0.45)] focus:border-accent/70 focus:bg-[#0B110E] focus:outline-none"
           />
           {query && (
             <button
@@ -119,9 +120,9 @@ export const TopBar = memo(function TopBar({
             type="button"
             onClick={onOpenGuide}
             title="How Canopy AI works"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-3 py-1.5 text-[11.5px] font-medium text-inkMuted hover:border-accent/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#2D4737] bg-[#0B110E]/85 px-3 py-1.5 text-[11.5px] font-medium text-inkMuted hover:border-[#3D5748] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-accent" />
+            <HelpCircle className="h-3.5 w-3.5 text-current" aria-hidden="true" />
             <span>Guide</span>
           </button>
         )}
