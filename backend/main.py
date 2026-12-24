@@ -10,7 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from database import BASE_DIR, get_db, init_db
-from routers import audio, dashboard, discoveries, ecology, images, observations, species
+from routers import audio, dashboard, discoveries, ecology, ghost_population, images, observations, species
 from schemas import HealthResponse
 
 
@@ -61,6 +61,7 @@ app.include_router(observations.router)
 app.include_router(species.router)
 app.include_router(discoveries.router)
 app.include_router(ecology.router)
+app.include_router(ghost_population.router)
 
 
 @app.get("/", tags=["Health"])

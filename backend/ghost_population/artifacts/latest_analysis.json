@@ -1,0 +1,1599 @@
+{
+  "last_run_at": "2026-12-24T13:13:28.854388+00:00",
+  "run_config": {
+    "classifier_thresholds": {
+      "ghost_psi_min": 0.45,
+      "ghost_eff_det_max": 0.72,
+      "ghost_effort_drop_ratio": 0.78,
+      "loss_delta_min": 0.14,
+      "loss_psi_max": 0.52,
+      "uncertainty_ci_min": 0.36,
+      "uncertainty_det_min": 0.32
+    },
+    "priority_weights": {
+      "occupancy_uncertainty": 0.25,
+      "genuine_local_loss_prob": 0.25,
+      "conservation_weight": 0.2,
+      "habitat_degradation": 0.15,
+      "detection_reliability_deficit": 0.15
+    },
+    "budget": 30.0,
+    "min_per_region": 2,
+    "site_scope": "blind"
+  },
+  "overview": {
+    "last_run_at": "2026-12-24T13:13:28.854388+00:00",
+    "run_config": {
+      "classifier_thresholds": {
+        "ghost_psi_min": 0.45,
+        "ghost_eff_det_max": 0.72,
+        "ghost_effort_drop_ratio": 0.78,
+        "loss_delta_min": 0.14,
+        "loss_psi_max": 0.52,
+        "uncertainty_ci_min": 0.36,
+        "uncertainty_det_min": 0.32
+      },
+      "priority_weights": {
+        "occupancy_uncertainty": 0.25,
+        "genuine_local_loss_prob": 0.25,
+        "conservation_weight": 0.2,
+        "habitat_degradation": 0.15,
+        "detection_reliability_deficit": 0.15
+      },
+      "budget": 30.0,
+      "min_per_region": 2,
+      "site_scope": "blind"
+    },
+    "dataset_counts": {
+      "total_sites": 120,
+      "cal_sites": 60,
+      "blind_sites": 60,
+      "species_count": 10,
+      "unique_surveys": 5760,
+      "unique_detector_outputs": 57600,
+      "waves": [
+        "W0",
+        "W1",
+        "W2",
+        "W3"
+      ]
+    },
+    "headline_metrics": {
+      "naive_occupancy_w0": 0.6767,
+      "naive_occupancy_w3": 0.6592,
+      "naive_change_w0_to_w3": -0.0175,
+      "estimated_psi_w0": 0.531,
+      "estimated_psi_w3": 0.4665,
+      "estimated_change_w0_to_w3": -0.0645,
+      "cal_auc_roc": 0.9733,
+      "cal_brier_score": 0.0633
+    },
+    "classification_summary": {
+      "POSSIBLE_GHOST_POPULATION": 32,
+      "POSSIBLE_GENUINE_LOCAL_LOSS": 211,
+      "DETECTION_UNCERTAINTY": 173,
+      "STABLE_POPULATION": 784,
+      "total_pairs": 1200
+    },
+    "cal_classifier_validation": {
+      "possible_ghost_true_occupied_w3": 14,
+      "possible_ghost_total": 15,
+      "possible_loss_true_extinct_or_absent_w3": 83,
+      "possible_loss_total": 94,
+      "ghost_precision_w3_occupied": 0.9333,
+      "loss_precision_w3_absent": 0.883
+    },
+    "split_breakdown": {
+      "CAL": {
+        "POSSIBLE_GHOST_POPULATION": 15,
+        "POSSIBLE_GENUINE_LOCAL_LOSS": 94,
+        "DETECTION_UNCERTAINTY": 90,
+        "STABLE_POPULATION": 401
+      },
+      "BLIND": {
+        "POSSIBLE_GHOST_POPULATION": 17,
+        "POSSIBLE_GENUINE_LOCAL_LOSS": 117,
+        "DETECTION_UNCERTAINTY": 83,
+        "STABLE_POPULATION": 383
+      }
+    },
+    "top_priority_sites": [
+      {
+        "site_id": "SITE-092",
+        "region": "CENTRAL",
+        "split": "CAL",
+        "elevation_m": 1088.0,
+        "initial_isolation": 0.009,
+        "audit_cost": 4.0,
+        "site_priority_score": 87.23,
+        "efficiency_per_cost": 21.808,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 3,
+        "canopy_w0": 0.958,
+        "canopy_w3": 0.661,
+        "disturbance_w3": 0.769,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 89.24,
+            "psi_w0": 0.8091,
+            "psi_w3": 0.4767,
+            "p_effective_w3": 0.7264
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.56,
+            "psi_w0": 0.9816,
+            "psi_w3": 0.3887,
+            "p_effective_w3": 0.9019
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 70.78,
+            "psi_w0": 0.4698,
+            "psi_w3": 0.0957,
+            "p_effective_w3": 0.8086
+          }
+        ],
+        "priority_rank": 1
+      },
+      {
+        "site_id": "SITE-100",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 1962.0,
+        "initial_isolation": 0.753,
+        "audit_cost": 4.0,
+        "site_priority_score": 86.11,
+        "efficiency_per_cost": 21.527,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.496,
+        "canopy_w3": 0.121,
+        "disturbance_w3": 0.874,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 90.29,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.6041,
+            "p_effective_w3": 0.7427
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 75.06,
+            "psi_w0": 0.9998,
+            "psi_w3": 0.078,
+            "p_effective_w3": 0.8666
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.38,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.6391,
+            "p_effective_w3": 0.9103
+          }
+        ],
+        "priority_rank": 2
+      },
+      {
+        "site_id": "SITE-045",
+        "region": "CENTRAL",
+        "split": "CAL",
+        "elevation_m": 1365.0,
+        "initial_isolation": 0.643,
+        "audit_cost": 5.0,
+        "site_priority_score": 84.89,
+        "efficiency_per_cost": 16.978,
+        "ghost_species_count": 1,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.599,
+        "canopy_w3": 0.304,
+        "disturbance_w3": 0.702,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "POSSIBLE_GHOST_POPULATION",
+            "priority_score": 81.43,
+            "psi_w0": 0.6125,
+            "psi_w3": 0.6956,
+            "p_effective_w3": 0.7021
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 80.05,
+            "psi_w0": 0.9895,
+            "psi_w3": 0.213,
+            "p_effective_w3": 0.7624
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 76.7,
+            "psi_w0": 1.0,
+            "psi_w3": 0.2638,
+            "p_effective_w3": 0.7646
+          }
+        ],
+        "priority_rank": 3
+      },
+      {
+        "site_id": "SITE-093",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1272.0,
+        "initial_isolation": 0.573,
+        "audit_cost": 5.0,
+        "site_priority_score": 83.17,
+        "efficiency_per_cost": 16.634,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 3,
+        "canopy_w0": 0.565,
+        "canopy_w3": 0.293,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 80.02,
+            "psi_w0": 0.9992,
+            "psi_w3": 0.6212,
+            "p_effective_w3": 0.7181
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.76,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.6205,
+            "p_effective_w3": 0.8473
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 68.57,
+            "psi_w0": 0.9992,
+            "psi_w3": 0.0254,
+            "p_effective_w3": 0.7828
+          }
+        ],
+        "priority_rank": 4
+      },
+      {
+        "site_id": "SITE-113",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 839.0,
+        "initial_isolation": 0.591,
+        "audit_cost": 3.0,
+        "site_priority_score": 82.42,
+        "efficiency_per_cost": 27.473,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 5,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.94,
+        "canopy_w3": 0.724,
+        "disturbance_w3": 0.544,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 80.62,
+            "psi_w0": 0.9998,
+            "psi_w3": 0.2541,
+            "p_effective_w3": 0.8047
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 73.93,
+            "psi_w0": 0.9332,
+            "psi_w3": 0.1774,
+            "p_effective_w3": 0.7541
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 72.64,
+            "psi_w0": 0.9925,
+            "psi_w3": 0.2922,
+            "p_effective_w3": 0.7175
+          }
+        ],
+        "priority_rank": 5
+      },
+      {
+        "site_id": "SITE-033",
+        "region": "NORTH",
+        "split": "CAL",
+        "elevation_m": 990.0,
+        "initial_isolation": 0.176,
+        "audit_cost": 3.0,
+        "site_priority_score": 82.24,
+        "efficiency_per_cost": 27.413,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 4,
+        "canopy_w0": 0.668,
+        "canopy_w3": 0.399,
+        "disturbance_w3": 0.687,
+        "top_species_alerts": [
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 80.92,
+            "psi_w0": 0.9994,
+            "psi_w3": 0.487,
+            "p_effective_w3": 0.7095
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 74.64,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.4952,
+            "p_effective_w3": 0.8411
+          },
+          {
+            "species_id": "SP10",
+            "species_name": "Understory Bird (SP10)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.86,
+            "psi_w0": 1.0,
+            "psi_w3": 0.6103,
+            "p_effective_w3": 0.8808
+          }
+        ],
+        "priority_rank": 6
+      },
+      {
+        "site_id": "SITE-027",
+        "region": "CENTRAL",
+        "split": "CAL",
+        "elevation_m": 1726.0,
+        "initial_isolation": 0.041,
+        "audit_cost": 3.0,
+        "site_priority_score": 78.72,
+        "efficiency_per_cost": 26.24,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.618,
+        "canopy_w3": 0.475,
+        "disturbance_w3": 0.497,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 79.45,
+            "psi_w0": 0.9957,
+            "psi_w3": 0.2714,
+            "p_effective_w3": 0.8731
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 72.06,
+            "psi_w0": 0.7986,
+            "psi_w3": 0.6157,
+            "p_effective_w3": 0.7493
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 70.26,
+            "psi_w0": 0.9992,
+            "psi_w3": 0.278,
+            "p_effective_w3": 0.7735
+          }
+        ],
+        "priority_rank": 7
+      },
+      {
+        "site_id": "SITE-035",
+        "region": "CENTRAL",
+        "split": "CAL",
+        "elevation_m": 979.0,
+        "initial_isolation": 0.221,
+        "audit_cost": 3.0,
+        "site_priority_score": 78.49,
+        "efficiency_per_cost": 26.163,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 5,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.548,
+        "canopy_w3": 0.119,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 84.03,
+            "psi_w0": 0.0783,
+            "psi_w3": 0.2121,
+            "p_effective_w3": 0.8341
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 75.28,
+            "psi_w0": 0.9383,
+            "psi_w3": 0.1223,
+            "p_effective_w3": 0.8439
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 65.23,
+            "psi_w0": 0.9964,
+            "psi_w3": 0.0058,
+            "p_effective_w3": 0.927
+          }
+        ],
+        "priority_rank": 8
+      },
+      {
+        "site_id": "SITE-015",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 809.0,
+        "initial_isolation": 0.19,
+        "audit_cost": 2.0,
+        "site_priority_score": 76.33,
+        "efficiency_per_cost": 38.165,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 3,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.79,
+        "canopy_w3": 0.522,
+        "disturbance_w3": 0.99,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 89.99,
+            "psi_w0": 0.9991,
+            "psi_w3": 0.2781,
+            "p_effective_w3": 0.6517
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 64.64,
+            "psi_w0": 0.4853,
+            "psi_w3": 0.0254,
+            "p_effective_w3": 0.7325
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 61.45,
+            "psi_w0": 0.9997,
+            "psi_w3": 0.0424,
+            "p_effective_w3": 0.7432
+          }
+        ],
+        "priority_rank": 9
+      },
+      {
+        "site_id": "SITE-084",
+        "region": "CENTRAL",
+        "split": "CAL",
+        "elevation_m": 700.0,
+        "initial_isolation": 0.051,
+        "audit_cost": 1.0,
+        "site_priority_score": 76.21,
+        "efficiency_per_cost": 76.21,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 4,
+        "canopy_w0": 0.653,
+        "canopy_w3": 0.395,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 77.51,
+            "psi_w0": 0.2891,
+            "psi_w3": 0.3015,
+            "p_effective_w3": 0.7805
+          },
+          {
+            "species_id": "SP05",
+            "species_name": "Understory Bird (SP05)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.02,
+            "psi_w0": 0.9654,
+            "psi_w3": 0.1572,
+            "p_effective_w3": 0.962
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 69.65,
+            "psi_w0": 0.9929,
+            "psi_w3": 0.7338,
+            "p_effective_w3": 0.9194
+          }
+        ],
+        "priority_rank": 10
+      }
+    ],
+    "optimization_summary": {
+      "status": "optimal",
+      "site_scope": "blind",
+      "selected_count": 21,
+      "total_cost": 30.0,
+      "budget_limit": 30.0,
+      "regional_counts": {
+        "NORTH": 9,
+        "CENTRAL": 5,
+        "SOUTH": 7
+      },
+      "constraints_satisfied": {
+        "budget_ok": true,
+        "north_min_ok": true,
+        "central_min_ok": true,
+        "south_min_ok": true,
+        "no_duplicate_sites": true,
+        "all_satisfied": true
+      }
+    },
+    "cal_blind_separation_rule": "Official 60 CAL sites (20/region) defined by reference_occupancy.csv; 60 BLIND sites (20/region) have zero ground-truth labels and are predicted strictly out-of-sample."
+  },
+  "field_optimization": {
+    "status": "optimal",
+    "solver": "scipy.optimize.milp (HiGHS exact integer programming)",
+    "site_scope": "blind",
+    "budget_limit": 30.0,
+    "min_per_region": 2,
+    "minimum_feasible_budget": 6.0,
+    "total_cost": 30.0,
+    "unused_budget": 0.0,
+    "total_priority_captured": 1260.71,
+    "selected_count": 21,
+    "regional_counts": {
+      "NORTH": 9,
+      "CENTRAL": 5,
+      "SOUTH": 7
+    },
+    "constraints_satisfied": {
+      "budget_ok": true,
+      "north_min_ok": true,
+      "central_min_ok": true,
+      "south_min_ok": true,
+      "no_duplicate_sites": true,
+      "all_satisfied": true
+    },
+    "selected_sites": [
+      {
+        "site_id": "SITE-113",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 839.0,
+        "initial_isolation": 0.591,
+        "audit_cost": 3.0,
+        "site_priority_score": 82.42,
+        "efficiency_per_cost": 27.473,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 5,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.94,
+        "canopy_w3": 0.724,
+        "disturbance_w3": 0.544,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 80.62,
+            "psi_w0": 0.9998,
+            "psi_w3": 0.2541,
+            "p_effective_w3": 0.8047
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 73.93,
+            "psi_w0": 0.9332,
+            "psi_w3": 0.1774,
+            "p_effective_w3": 0.7541
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 72.64,
+            "psi_w0": 0.9925,
+            "psi_w3": 0.2922,
+            "p_effective_w3": 0.7175
+          }
+        ],
+        "priority_rank": 5,
+        "selection_rationale": "Priority #5 site (score 82.4, cost 3.0). Flags: 0 ghost, 5 loss, 1 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-015",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 809.0,
+        "initial_isolation": 0.19,
+        "audit_cost": 2.0,
+        "site_priority_score": 76.33,
+        "efficiency_per_cost": 38.165,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 3,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.79,
+        "canopy_w3": 0.522,
+        "disturbance_w3": 0.99,
+        "top_species_alerts": [
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 89.99,
+            "psi_w0": 0.9991,
+            "psi_w3": 0.2781,
+            "p_effective_w3": 0.6517
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 64.64,
+            "psi_w0": 0.4853,
+            "psi_w3": 0.0254,
+            "p_effective_w3": 0.7325
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 61.45,
+            "psi_w0": 0.9997,
+            "psi_w3": 0.0424,
+            "p_effective_w3": 0.7432
+          }
+        ],
+        "priority_rank": 9,
+        "selection_rationale": "Priority #9 site (score 76.3, cost 2.0). Flags: 0 ghost, 3 loss, 2 uncertain. Lead alert: Nocturnal Mammal (SP04) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-047",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1203.0,
+        "initial_isolation": 0.569,
+        "audit_cost": 2.0,
+        "site_priority_score": 75.55,
+        "efficiency_per_cost": 37.775,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 3,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.602,
+        "canopy_w3": 0.346,
+        "disturbance_w3": 0.5349999999999999,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 81.41,
+            "psi_w0": 1.0,
+            "psi_w3": 0.2737,
+            "p_effective_w3": 0.741
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 69.22,
+            "psi_w0": 0.9692,
+            "psi_w3": 0.5842,
+            "p_effective_w3": 0.7378
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 67.63,
+            "psi_w0": 0.9545,
+            "psi_w3": 0.1649,
+            "p_effective_w3": 0.7005
+          }
+        ],
+        "priority_rank": 12,
+        "selection_rationale": "Priority #12 site (score 75.5, cost 2.0). Flags: 0 ghost, 3 loss, 2 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-040",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 1596.0,
+        "initial_isolation": 0.958,
+        "audit_cost": 1.0,
+        "site_priority_score": 72.99,
+        "efficiency_per_cost": 72.99,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 3,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.702,
+        "canopy_w3": 0.248,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 76.72,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.2997,
+            "p_effective_w3": 0.9673
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 76.27,
+            "psi_w0": 0.4843,
+            "psi_w3": 0.145,
+            "p_effective_w3": 0.8705
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 56.17,
+            "psi_w0": 1.0,
+            "psi_w3": 0.0563,
+            "p_effective_w3": 0.9908
+          }
+        ],
+        "priority_rank": 16,
+        "selection_rationale": "Priority #16 site (score 73.0, cost 1.0). Flags: 0 ghost, 3 loss, 1 uncertain. Lead alert: Amphibian (SP08) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-044",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 695.0,
+        "initial_isolation": 0.892,
+        "audit_cost": 2.0,
+        "site_priority_score": 70.27,
+        "efficiency_per_cost": 35.135,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.419,
+        "canopy_w3": 0.1,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 75.34,
+            "psi_w0": 1.0,
+            "psi_w3": 0.2295,
+            "p_effective_w3": 0.8934
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 72.35,
+            "psi_w0": 1.0,
+            "psi_w3": 0.6075,
+            "p_effective_w3": 0.9058
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 63.14,
+            "psi_w0": 0.9992,
+            "psi_w3": 0.1107,
+            "p_effective_w3": 0.8107
+          }
+        ],
+        "priority_rank": 23,
+        "selection_rationale": "Priority #23 site (score 70.3, cost 2.0). Flags: 0 ghost, 2 loss, 2 uncertain. Lead alert: Amphibian (SP03) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-114",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1491.0,
+        "initial_isolation": 0.112,
+        "audit_cost": 1.0,
+        "site_priority_score": 68.81,
+        "efficiency_per_cost": 68.81,
+        "ghost_species_count": 1,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.816,
+        "canopy_w3": 0.791,
+        "disturbance_w3": 0.313,
+        "top_species_alerts": [
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 74.48,
+            "psi_w0": 0.8598,
+            "psi_w3": 0.4786,
+            "p_effective_w3": 0.7751
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 66.49,
+            "psi_w0": 0.9992,
+            "psi_w3": 0.32,
+            "p_effective_w3": 0.7697
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 61.7,
+            "psi_w0": 0.9091,
+            "psi_w3": 0.5923,
+            "p_effective_w3": 0.82
+          }
+        ],
+        "priority_rank": 28,
+        "selection_rationale": "Priority #28 site (score 68.8, cost 1.0). Flags: 1 ghost, 2 loss, 1 uncertain. Lead alert: Canopy Bird (SP01) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-041",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 1622.0,
+        "initial_isolation": 0.397,
+        "audit_cost": 1.0,
+        "site_priority_score": 63.22,
+        "efficiency_per_cost": 63.22,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.79,
+        "canopy_w3": 0.777,
+        "disturbance_w3": 0.04,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 74.33,
+            "psi_w0": 0.9996,
+            "psi_w3": 0.4727,
+            "p_effective_w3": 0.8728
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 67.68,
+            "psi_w0": 0.9258,
+            "psi_w3": 0.5369,
+            "p_effective_w3": 0.7657
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 63.01,
+            "psi_w0": 0.9509,
+            "psi_w3": 0.3107,
+            "p_effective_w3": 0.7733
+          }
+        ],
+        "priority_rank": 42,
+        "selection_rationale": "Priority #42 site (score 63.2, cost 1.0). Flags: 0 ghost, 1 loss, 2 uncertain. Lead alert: Ground Mammal (SP07) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-062",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1071.0,
+        "initial_isolation": 0.074,
+        "audit_cost": 1.0,
+        "site_priority_score": 62.47,
+        "efficiency_per_cost": 62.47,
+        "ghost_species_count": 2,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.549,
+        "canopy_w3": 0.491,
+        "disturbance_w3": 0.473,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 65.65,
+            "psi_w0": 1.0,
+            "psi_w3": 0.1119,
+            "p_effective_w3": 0.8622
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GHOST_POPULATION",
+            "priority_score": 64.32,
+            "psi_w0": 0.9929,
+            "psi_w3": 0.6134,
+            "p_effective_w3": 0.821
+          },
+          {
+            "species_id": "SP05",
+            "species_name": "Understory Bird (SP05)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 49.01,
+            "psi_w0": 0.9973,
+            "psi_w3": 0.0446,
+            "p_effective_w3": 0.9478
+          }
+        ],
+        "priority_rank": 46,
+        "selection_rationale": "Priority #46 site (score 62.5, cost 1.0). Flags: 2 ghost, 2 loss, 0 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-001",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 919.0,
+        "initial_isolation": 0.299,
+        "audit_cost": 2.0,
+        "site_priority_score": 61.14,
+        "efficiency_per_cost": 30.57,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.669,
+        "canopy_w3": 0.684,
+        "disturbance_w3": 0.142,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 72.25,
+            "psi_w0": 1.0,
+            "psi_w3": 0.4876,
+            "p_effective_w3": 0.924
+          },
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 68.24,
+            "psi_w0": 0.8072,
+            "psi_w3": 0.3677,
+            "p_effective_w3": 0.8911
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 63.75,
+            "psi_w0": 0.9745,
+            "psi_w3": 0.3893,
+            "p_effective_w3": 0.8509
+          }
+        ],
+        "priority_rank": 49,
+        "selection_rationale": "Priority #49 site (score 61.1, cost 2.0). Flags: 0 ghost, 1 loss, 2 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-031",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 2045.0,
+        "initial_isolation": 0.765,
+        "audit_cost": 2.0,
+        "site_priority_score": 61.05,
+        "efficiency_per_cost": 30.525,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 4,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.923,
+        "canopy_w3": 0.914,
+        "disturbance_w3": 0.457,
+        "top_species_alerts": [
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 64.56,
+            "psi_w0": 0.9986,
+            "psi_w3": 0.4769,
+            "p_effective_w3": 0.9876
+          },
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 54.16,
+            "psi_w0": 1.0,
+            "psi_w3": 0.0924,
+            "p_effective_w3": 0.9856
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 52.02,
+            "psi_w0": 0.9999,
+            "psi_w3": 0.0128,
+            "p_effective_w3": 0.9941
+          }
+        ],
+        "priority_rank": 51,
+        "selection_rationale": "Priority #51 site (score 61.0, cost 2.0). Flags: 0 ghost, 4 loss, 1 uncertain. Lead alert: Amphibian (SP03) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-099",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 737.0,
+        "initial_isolation": 0.725,
+        "audit_cost": 1.0,
+        "site_priority_score": 59.88,
+        "efficiency_per_cost": 59.88,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.848,
+        "canopy_w3": 0.841,
+        "disturbance_w3": 0.469,
+        "top_species_alerts": [
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 66.08,
+            "psi_w0": 0.0856,
+            "psi_w3": 0.2931,
+            "p_effective_w3": 0.9631
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 60.32,
+            "psi_w0": 0.7695,
+            "psi_w3": 0.0781,
+            "p_effective_w3": 0.9848
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 56.19,
+            "psi_w0": 0.1012,
+            "psi_w3": 0.6236,
+            "p_effective_w3": 0.9508
+          }
+        ],
+        "priority_rank": 53,
+        "selection_rationale": "Priority #53 site (score 59.9, cost 1.0). Flags: 0 ghost, 2 loss, 2 uncertain. Lead alert: Canopy Bird (SP01) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-088",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 1446.0,
+        "initial_isolation": 0.563,
+        "audit_cost": 1.0,
+        "site_priority_score": 58.02,
+        "efficiency_per_cost": 58.02,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.605,
+        "canopy_w3": 0.544,
+        "disturbance_w3": 0.568,
+        "top_species_alerts": [
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 71.79,
+            "psi_w0": 0.4166,
+            "psi_w3": 0.307,
+            "p_effective_w3": 0.9886
+          },
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 68.41,
+            "psi_w0": 0.9996,
+            "psi_w3": 0.4262,
+            "p_effective_w3": 0.9877
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 44.53,
+            "psi_w0": 0.9998,
+            "psi_w3": 0.0048,
+            "p_effective_w3": 0.9881
+          }
+        ],
+        "priority_rank": 59,
+        "selection_rationale": "Priority #59 site (score 58.0, cost 1.0). Flags: 0 ghost, 1 loss, 2 uncertain. Lead alert: Nocturnal Mammal (SP09) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-039",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 947.0,
+        "initial_isolation": 0.646,
+        "audit_cost": 2.0,
+        "site_priority_score": 57.82,
+        "efficiency_per_cost": 28.91,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.576,
+        "canopy_w3": 0.395,
+        "disturbance_w3": 0.728,
+        "top_species_alerts": [
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 69.47,
+            "psi_w0": 0.9489,
+            "psi_w3": 0.0766,
+            "p_effective_w3": 0.6979
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 62.31,
+            "psi_w0": 0.5333,
+            "psi_w3": 0.672,
+            "p_effective_w3": 0.6091
+          },
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 50.44,
+            "psi_w0": 1.0,
+            "psi_w3": 0.8654,
+            "p_effective_w3": 0.6336
+          }
+        ],
+        "priority_rank": 61,
+        "selection_rationale": "Priority #61 site (score 57.8, cost 2.0). Flags: 0 ghost, 1 loss, 0 uncertain. Lead alert: Canopy Bird (SP01) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-004",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1882.0,
+        "initial_isolation": 0.673,
+        "audit_cost": 1.0,
+        "site_priority_score": 57.56,
+        "efficiency_per_cost": 57.56,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 3,
+        "canopy_w0": 0.799,
+        "canopy_w3": 0.776,
+        "disturbance_w3": 0.134,
+        "top_species_alerts": [
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 73.07,
+            "psi_w0": 0.9952,
+            "psi_w3": 0.4503,
+            "p_effective_w3": 0.8099
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 53.36,
+            "psi_w0": 0.0127,
+            "psi_w3": 0.3677,
+            "p_effective_w3": 0.7294
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 48.93,
+            "psi_w0": 0.4114,
+            "psi_w3": 0.1108,
+            "p_effective_w3": 0.8069
+          }
+        ],
+        "priority_rank": 63,
+        "selection_rationale": "Priority #63 site (score 57.6, cost 1.0). Flags: 0 ghost, 1 loss, 3 uncertain. Lead alert: Canopy Bird (SP01) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-074",
+        "region": "CENTRAL",
+        "split": "BLIND",
+        "elevation_m": 1143.0,
+        "initial_isolation": 0.614,
+        "audit_cost": 1.0,
+        "site_priority_score": 55.8,
+        "efficiency_per_cost": 55.8,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 3,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.636,
+        "canopy_w3": 0.1,
+        "disturbance_w3": 1.0,
+        "top_species_alerts": [
+          {
+            "species_id": "SP01",
+            "species_name": "Canopy Bird (SP01)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 58.08,
+            "psi_w0": 0.9957,
+            "psi_w3": 0.0008,
+            "p_effective_w3": 0.95
+          },
+          {
+            "species_id": "SP05",
+            "species_name": "Understory Bird (SP05)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 52.49,
+            "psi_w0": 0.1607,
+            "psi_w3": 0.0001,
+            "p_effective_w3": 0.9925
+          },
+          {
+            "species_id": "SP06",
+            "species_name": "Canopy Bird (SP06)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 47.56,
+            "psi_w0": 0.7614,
+            "psi_w3": 0.0004,
+            "p_effective_w3": 0.9952
+          }
+        ],
+        "priority_rank": 69,
+        "selection_rationale": "Priority #69 site (score 55.8, cost 1.0). Flags: 0 ghost, 3 loss, 0 uncertain. Lead alert: Canopy Bird (SP01) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-028",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 1988.0,
+        "initial_isolation": 0.035,
+        "audit_cost": 2.0,
+        "site_priority_score": 51.44,
+        "efficiency_per_cost": 25.72,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 0,
+        "uncertainty_species_count": 4,
+        "canopy_w0": 0.716,
+        "canopy_w3": 0.724,
+        "disturbance_w3": 0.136,
+        "top_species_alerts": [
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 58.17,
+            "psi_w0": 0.9983,
+            "psi_w3": 0.2551,
+            "p_effective_w3": 0.9861
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 53.68,
+            "psi_w0": 0.1198,
+            "psi_w3": 0.548,
+            "p_effective_w3": 0.9843
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 50.42,
+            "psi_w0": 0.0091,
+            "psi_w3": 0.3437,
+            "p_effective_w3": 0.9869
+          }
+        ],
+        "priority_rank": 86,
+        "selection_rationale": "Priority #86 site (score 51.4, cost 2.0). Flags: 0 ghost, 0 loss, 4 uncertain. Lead alert: Amphibian (SP03) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-077",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 1886.0,
+        "initial_isolation": 0.748,
+        "audit_cost": 1.0,
+        "site_priority_score": 47.47,
+        "efficiency_per_cost": 47.47,
+        "ghost_species_count": 1,
+        "genuine_loss_species_count": 0,
+        "uncertainty_species_count": 2,
+        "canopy_w0": 0.448,
+        "canopy_w3": 0.439,
+        "disturbance_w3": 0.29,
+        "top_species_alerts": [
+          {
+            "species_id": "SP10",
+            "species_name": "Understory Bird (SP10)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 59.54,
+            "psi_w0": 0.9995,
+            "psi_w3": 0.3424,
+            "p_effective_w3": 0.9047
+          },
+          {
+            "species_id": "SP02",
+            "species_name": "Ground Mammal (SP02)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 48.16,
+            "psi_w0": 0.9966,
+            "psi_w3": 0.7536,
+            "p_effective_w3": 0.7431
+          },
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "POSSIBLE_GHOST_POPULATION",
+            "priority_score": 36.51,
+            "psi_w0": 0.9244,
+            "psi_w3": 0.93,
+            "p_effective_w3": 0.7281
+          }
+        ],
+        "priority_rank": 90,
+        "selection_rationale": "Priority #90 site (score 47.5, cost 1.0). Flags: 1 ghost, 0 loss, 2 uncertain. Lead alert: Understory Bird (SP10) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-009",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 1640.0,
+        "initial_isolation": 0.408,
+        "audit_cost": 1.0,
+        "site_priority_score": 46.21,
+        "efficiency_per_cost": 46.21,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.46,
+        "canopy_w3": 0.362,
+        "disturbance_w3": 0.551,
+        "top_species_alerts": [
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 57.42,
+            "psi_w0": 0.9973,
+            "psi_w3": 0.1101,
+            "p_effective_w3": 0.9471
+          },
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 51.46,
+            "psi_w0": 0.9997,
+            "psi_w3": 0.0126,
+            "p_effective_w3": 0.9478
+          },
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 34.82,
+            "psi_w0": 0.1228,
+            "psi_w3": 0.0379,
+            "p_effective_w3": 0.9734
+          }
+        ],
+        "priority_rank": 93,
+        "selection_rationale": "Priority #93 site (score 46.2, cost 1.0). Flags: 0 ghost, 2 loss, 0 uncertain. Lead alert: Amphibian (SP03) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-026",
+        "region": "NORTH",
+        "split": "BLIND",
+        "elevation_m": 654.0,
+        "initial_isolation": 0.334,
+        "audit_cost": 1.0,
+        "site_priority_score": 46.08,
+        "efficiency_per_cost": 46.08,
+        "ghost_species_count": 1,
+        "genuine_loss_species_count": 0,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.338,
+        "canopy_w3": 0.343,
+        "disturbance_w3": 0.28,
+        "top_species_alerts": [
+          {
+            "species_id": "SP09",
+            "species_name": "Nocturnal Mammal (SP09)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 64.31,
+            "psi_w0": 0.9955,
+            "psi_w3": 0.6774,
+            "p_effective_w3": 0.725
+          },
+          {
+            "species_id": "SP08",
+            "species_name": "Amphibian (SP08)",
+            "classification": "POSSIBLE_GHOST_POPULATION",
+            "priority_score": 47.44,
+            "psi_w0": 0.9961,
+            "psi_w3": 0.8184,
+            "p_effective_w3": 0.7044
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 34.57,
+            "psi_w0": 0.9881,
+            "psi_w3": 0.8706,
+            "p_effective_w3": 0.7188
+          }
+        ],
+        "priority_rank": 94,
+        "selection_rationale": "Priority #94 site (score 46.1, cost 1.0). Flags: 1 ghost, 0 loss, 1 uncertain. Lead alert: Nocturnal Mammal (SP09) (DETECTION_UNCERTAINTY)."
+      },
+      {
+        "site_id": "SITE-096",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 1691.0,
+        "initial_isolation": 0.182,
+        "audit_cost": 1.0,
+        "site_priority_score": 45.09,
+        "efficiency_per_cost": 45.09,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 2,
+        "uncertainty_species_count": 1,
+        "canopy_w0": 0.777,
+        "canopy_w3": 0.711,
+        "disturbance_w3": 0.212,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 50.33,
+            "psi_w0": 0.9995,
+            "psi_w3": 0.0106,
+            "p_effective_w3": 0.9936
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "DETECTION_UNCERTAINTY",
+            "priority_score": 47.06,
+            "psi_w0": 0.0185,
+            "psi_w3": 0.299,
+            "p_effective_w3": 0.9726
+          },
+          {
+            "species_id": "SP03",
+            "species_name": "Amphibian (SP03)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 40.74,
+            "psi_w0": 1.0,
+            "psi_w3": 0.0136,
+            "p_effective_w3": 0.9856
+          }
+        ],
+        "priority_rank": 96,
+        "selection_rationale": "Priority #96 site (score 45.1, cost 1.0). Flags: 0 ghost, 2 loss, 1 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      },
+      {
+        "site_id": "SITE-083",
+        "region": "SOUTH",
+        "split": "BLIND",
+        "elevation_m": 1514.0,
+        "initial_isolation": 0.952,
+        "audit_cost": 1.0,
+        "site_priority_score": 41.09,
+        "efficiency_per_cost": 41.09,
+        "ghost_species_count": 0,
+        "genuine_loss_species_count": 1,
+        "uncertainty_species_count": 0,
+        "canopy_w0": 0.517,
+        "canopy_w3": 0.384,
+        "disturbance_w3": 0.71,
+        "top_species_alerts": [
+          {
+            "species_id": "SP07",
+            "species_name": "Ground Mammal (SP07)",
+            "classification": "POSSIBLE_GENUINE_LOCAL_LOSS",
+            "priority_score": 66.52,
+            "psi_w0": 0.0438,
+            "psi_w3": 0.1136,
+            "p_effective_w3": 0.9749
+          },
+          {
+            "species_id": "SP04",
+            "species_name": "Nocturnal Mammal (SP04)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 38.5,
+            "psi_w0": 0.0161,
+            "psi_w3": 0.2581,
+            "p_effective_w3": 0.9224
+          },
+          {
+            "species_id": "SP05",
+            "species_name": "Understory Bird (SP05)",
+            "classification": "STABLE_POPULATION",
+            "priority_score": 27.02,
+            "psi_w0": 0.0105,
+            "psi_w3": 0.0107,
+            "p_effective_w3": 0.9948
+          }
+        ],
+        "priority_rank": 106,
+        "selection_rationale": "Priority #106 site (score 41.1, cost 1.0). Flags: 0 ghost, 1 loss, 0 uncertain. Lead alert: Ground Mammal (SP07) (POSSIBLE_GENUINE_LOCAL_LOSS)."
+      }
+    ],
+    "message": "Optimal field deployment verified: 21 unique BLIND sites within budget 30.0/30.0 (N=9, C=5, S=7)."
+  }
+}

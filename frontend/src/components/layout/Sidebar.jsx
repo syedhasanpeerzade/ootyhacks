@@ -22,6 +22,7 @@ import {
   Network,
   PawPrint,
   PlusCircle,
+  Radar,
   ScanSearch,
   Settings,
   Shield,
@@ -198,6 +199,35 @@ const EXPLORE_ITEMS = [
         match: (loc) => loc.pathname === "/field-research" && loc.hash === "#field-locations"
       }
     ]
+  },
+  {
+    key: "ghostPopulation",
+    label: "Ghost Population",
+    to: "/ghost-population",
+    icon: Radar,
+    children: [
+      {
+        label: "Occupancy & Alerts",
+        to: "/ghost-population#ghost-overview",
+        icon: Radar,
+        match: (loc) =>
+          loc.pathname === "/ghost-population" &&
+          loc.hash !== "#ghost-optimizer" &&
+          loc.hash !== "#ghost-validation"
+      },
+      {
+        label: "Field Optimizer (MILP)",
+        to: "/ghost-population#ghost-optimizer",
+        icon: SlidersHorizontal,
+        match: (loc) => loc.pathname === "/ghost-population" && loc.hash === "#ghost-optimizer"
+      },
+      {
+        label: "CAL Validation",
+        to: "/ghost-population#ghost-validation",
+        icon: Shield,
+        match: (loc) => loc.pathname === "/ghost-population" && loc.hash === "#ghost-validation"
+      }
+    ]
   }
 ];
 
@@ -253,6 +283,7 @@ function getActiveSectionKey(pathname) {
   if (pathname.startsWith("/corridor-trends")) return "corridorTrends";
   if (pathname.startsWith("/validation-lab")) return "validationLab";
   if (pathname.startsWith("/field-research")) return "fieldResearch";
+  if (pathname.startsWith("/ghost-population")) return "ghostPopulation";
   if (pathname.startsWith("/settings") || pathname.startsWith("/terms")) return "settings";
   if (pathname.startsWith("/alerts")) return "alerts";
   if (pathname.startsWith("/profile") || pathname.startsWith("/privacy")) return "profile";

@@ -8,6 +8,7 @@ import EvidenceInspector from "./pages/EvidenceInspector";
 import CorridorTrends from "./pages/CorridorTrends";
 import ValidationLab from "./pages/ValidationLab";
 import FieldResearch from "./pages/FieldResearch";
+import GhostPopulation from "./pages/GhostPopulation";
 import InvestigationAlerts from "./pages/InvestigationAlerts";
 import Settings from "./pages/Settings";
 import Profile from "./pages/Profile";
@@ -28,6 +29,7 @@ export default function App() {
             <Route path="/corridor-trends" element={<CorridorTrends />} />
             <Route path="/validation-lab" element={<ValidationLab />} />
             <Route path="/field-research" element={<FieldResearch />} />
+            <Route path="/ghost-population" element={<GhostPopulation />} />
             <Route path="/alerts" element={<InvestigationAlerts />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/profile" element={<Profile />} />

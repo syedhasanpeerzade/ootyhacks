@@ -15,6 +15,7 @@ export const apiClient = axios.create({
 const DEFAULT_CACHE_TTL_MS = 30000;
 const responseCache = new Map();
 const inflightRequests = new Map();
+let cacheGeneration = 0;
 
 function buildCacheKey(url, params) {
   if (!params || Object.keys(params).length === 0) return url;
@@ -33,7 +34,11 @@ export function peekCachedGet(url, params, maxAgeMs = DEFAULT_CACHE_TTL_MS) {
   return entry.data;
 }
 
-export async function cachedGet(url, params, { forceRefresh = false, ttlMs = DEFAULT_CACHE_TTL_MS } = {}) {
+export async function cachedGet(
+  url,
+  params,
+  { forceRefresh = false, ttlMs = DEFAULT_CACHE_TTL_MS, signal } = {}
+) {
   const key = buildCacheKey(url, params);
 
   if (!forceRefresh) {
@@ -41,26 +46,38 @@ export async function cachedGet(url, params, { forceRefresh = false, ttlMs = DEF
     if (cached !== undefined) return cached;
   }
 
-  if (!forceRefresh && inflightRequests.has(key)) {
+  if (!forceRefresh && !signal && inflightRequests.has(key)) {
     return inflightRequests.get(key);
   }
 
+  const reqGen = cacheGeneration;
   const req = apiClient
-    .get(url, params ? { params } : undefined)
+    .get(url, {
+      ...(params ? { params } : {}),
+      ...(signal ? { signal } : {})
+    })
     .then(({ data }) => {
-      responseCache.set(key, { data, ts: Date.now() });
+      if (reqGen === cacheGeneration) {
+        responseCache.set(key, { data, ts: Date.now() });
+      }
       return data;
     })
     .finally(() => {
-      inflightRequests.delete(key);
+      if (!signal) {
+        inflightRequests.delete(key);
+      }
     });
 
-  inflightRequests.set(key, req);
+  if (!signal) {
+    inflightRequests.set(key, req);
+  }
   return req;
 }
 
 export function invalidateApiCache() {
+  cacheGeneration += 1;
   responseCache.clear();
+  inflightRequests.clear();
 }
 
 /**

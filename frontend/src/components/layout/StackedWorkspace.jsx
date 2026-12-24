@@ -8,6 +8,7 @@ import EvidenceInspector from "../../pages/EvidenceInspector";
 import CorridorTrends from "../../pages/CorridorTrends";
 import ValidationLab from "../../pages/ValidationLab";
 import FieldResearch from "../../pages/FieldResearch";
+import GhostPopulation from "../../pages/GhostPopulation";
 import Settings from "../../pages/Settings";
 import InvestigationAlerts from "../../pages/InvestigationAlerts";
 import Profile from "../../pages/Profile";
@@ -21,6 +22,7 @@ export const STACKED_ROUTES = [
   { key: "corridorTrends", path: "/corridor-trends", label: "Corridor & Trends" },
   { key: "validationLab", path: "/validation-lab", label: "Upload & Analyze" },
   { key: "fieldResearch", path: "/field-research", label: "Field Research" },
+  { key: "ghostPopulation", path: "/ghost-population", label: "Ghost Population" },
   { key: "settings", path: "/settings", label: "Settings" },
   { key: "alerts", path: "/alerts", label: "Notifications" },
   { key: "profile", path: "/profile", label: "Profile" }
@@ -38,6 +40,7 @@ const STATIC_PANEL_VIEWS = [
   <CorridorTrends key="panel-trends" />,
   <ValidationLab key="panel-lab" />,
   <FieldResearch key="panel-field" />,
+  <GhostPopulation key="panel-ghost" />,
   <Settings key="panel-settings" />,
   <InvestigationAlerts key="panel-alerts" />,
   <Profile key="panel-profile" />
@@ -138,10 +141,11 @@ export function StackedWorkspace() {
   const ref8 = useRef(null);
   const ref9 = useRef(null);
   const ref10 = useRef(null);
+  const ref11 = useRef(null);
   const tailSentinelRef = useRef(null);
 
   const cardTargetRefs = useMemo(
-    () => [ref0, ref1, ref2, ref3, ref4, ref5, ref6, ref7, ref8, ref9, ref10, tailSentinelRef],
+    () => [ref0, ref1, ref2, ref3, ref4, ref5, ref6, ref7, ref8, ref9, ref10, ref11, tailSentinelRef],
     []
   );
 

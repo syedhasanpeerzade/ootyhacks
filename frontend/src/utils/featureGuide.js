@@ -161,6 +161,29 @@ export const FEATURE_GUIDE = {
       { label: "View Habitat Trends", to: "/corridor-trends" }
     ]
   },
+  ghostPopulation: {
+    title: "Ghost Population",
+    to: "/ghost-population",
+    shortRole: "Sampling-bias occupancy & audit planning",
+    whatItDoes:
+      "Distinguishes genuine local species disappearance from apparent declines caused by reduced survey effort, sensor noise, or firmware shifts across waves W0-W3.",
+    whenToUse:
+      "Use Ghost Population when evaluating multi-wave wildlife surveys across CAL and BLIND monitoring sites or planning optimal field audits.",
+    actions:
+      "Filter by region, CAL/BLIND split, species, wave, or classification; adjust MILP budget & regional quotas and click Optimize.",
+    outcome:
+      "Generates calibrated occupancy probabilities with 95% credible intervals, flagged alerts, and an exact budget-feasible list of field sites.",
+    distinction:
+      "Operates as an additive offline scientific module separated cleanly from live upload triage and raw BLIND labels.",
+    examples: [
+      "Possible Ghost Population: active monitoring minutes dropped while dynamic occupancy psi remains high, indicating the species is likely still present.",
+      "MILP Optimizer: selects maximum-priority unique BLIND sites within budget <= 30 while guaranteeing >= 2 sites per region."
+    ],
+    nextSteps: [
+      { label: "Field Research Sites", to: "/field-research" },
+      { label: "Corridor & Trends", to: "/corridor-trends" }
+    ]
+  },
   alerts: {
     title: "Notifications",
     to: "/alerts",
